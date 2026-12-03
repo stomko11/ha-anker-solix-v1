@@ -1,0 +1,257 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Anker SOLIX V1",
+        "menu_options": {
+          "search": "Vyhľadať v sieti",
+          "manual": "Zadať adresu"
+        }
+      },
+      "search": {
+        "title": "Vyhľadať v sieti",
+        "description": "Hľadá nabíjačky V1 so zapnutým Modbus TCP (aplikácia Anker → nastavenia nabíjačky → Integrations). Ak sieť necháš prázdnu, prehľadajú sa siete, do ktorých je Home Assistant pripojený.",
+        "data": {
+          "port": "Modbus port",
+          "network": "Sieť (voliteľné, napr. 192.168.1.0/24)"
+        }
+      },
+      "pick": {
+        "title": "Nájdené nabíjačky",
+        "data": {
+          "host": "Nabíjačka",
+          "read_only": "Iba čítanie (nabíjačku riadi iný systém, napr. evcc)"
+        }
+      },
+      "manual": {
+        "title": "Zadať adresu",
+        "description": "Najprv zapni Modbus TCP v aplikácii Anker (nastavenia nabíjačky → Integrations).",
+        "data": {
+          "host": "IP adresa alebo názov",
+          "port": "Port",
+          "unit_id": "Modbus unit ID",
+          "read_only": "Iba čítanie (nabíjačku riadi iný systém, napr. evcc)"
+        }
+      },
+      "confirm": {
+        "title": "Nájdená Anker SOLIX V1",
+        "description": "Pridať {model} na {host}?",
+        "data": {
+          "read_only": "Iba čítanie (nabíjačku riadi iný systém, napr. evcc)"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmeniť adresu",
+        "data": {
+          "host": "IP adresa alebo názov",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nabíjačka neodpovedá. Je zapnutý Modbus TCP a adresa je správna?",
+      "not_v1": "Odpovedalo Modbus zariadenie, ale nie je to Anker SOLIX V1.",
+      "none_found": "Žiadna nabíjačka V1. Skontroluj, či je zapnutý Modbus TCP, alebo zadaj adresu.",
+      "bad_network": "Neplatná sieť (napr. 192.168.1.0/24).",
+      "network_too_big": "Sieť je príliš veľká, použi /22 alebo menšiu."
+    },
+    "abort": {
+      "already_configured": "Táto nabíjačka už je pridaná.",
+      "not_v1": "Nie je to Anker SOLIX V1.",
+      "reconfigure_successful": "Adresa zmenená.",
+      "wrong_device": "Na tejto adrese odpovedá iná nabíjačka."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti",
+        "data": {
+          "read_only": "Iba čítanie (nabíjačku riadi iný systém, napr. evcc)",
+          "scan_interval": "Interval aktualizácie (s)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Stav",
+        "state": {
+          "idle": "Nečinná",
+          "preparing": "Pripravuje sa",
+          "charging": "Nabíja",
+          "charger_paused": "Pozastavené nabíjačkou",
+          "vehicle_paused": "Pozastavené autom",
+          "completed": "Dokončené",
+          "reserving": "Rezervované",
+          "disabled": "Vypnuté",
+          "error": "Chyba"
+        }
+      },
+      "cp_state": {
+        "name": "Control pilot",
+        "state": {
+          "A": "A",
+          "B1": "B1",
+          "B2": "B2",
+          "C1": "C1",
+          "C2": "C2",
+          "D1": "D1",
+          "D2": "D2",
+          "E": "E",
+          "F": "F",
+          "error": "error"
+        }
+      },
+      "power": {
+        "name": "Výkon"
+      },
+      "current_l1": {
+        "name": "Prúd L1"
+      },
+      "current_l2": {
+        "name": "Prúd L2"
+      },
+      "current_l3": {
+        "name": "Prúd L3"
+      },
+      "voltage_l1": {
+        "name": "Napätie L1"
+      },
+      "voltage_l2": {
+        "name": "Napätie L2"
+      },
+      "voltage_l3": {
+        "name": "Napätie L3"
+      },
+      "voltage_l1_l2": {
+        "name": "Napätie L1-L2"
+      },
+      "voltage_l2_l3": {
+        "name": "Napätie L2-L3"
+      },
+      "voltage_l3_l1": {
+        "name": "Napätie L3-L1"
+      },
+      "power_l1": {
+        "name": "Výkon L1"
+      },
+      "power_l2": {
+        "name": "Výkon L2"
+      },
+      "power_l3": {
+        "name": "Výkon L3"
+      },
+      "session_energy": {
+        "name": "Energia relácie"
+      },
+      "session_duration": {
+        "name": "Trvanie relácie"
+      },
+      "active_phases": {
+        "name": "Aktívne fázy"
+      },
+      "relay1_temp": {
+        "name": "Teplota relé 1"
+      },
+      "relay2_temp": {
+        "name": "Teplota relé 2"
+      },
+      "charging_mode": {
+        "name": "Režim nabíjania (aplikácia)",
+        "state": {
+          "solar_grid": "Slnko + sieť",
+          "solar_only": "Iba slnko"
+        }
+      },
+      "ocpp": {
+        "name": "OCPP",
+        "state": {
+          "not_connected": "Nepripojené",
+          "connecting": "Pripája sa",
+          "connected": "Pripojené"
+        }
+      },
+      "mqtt": {
+        "name": "MQTT",
+        "state": {
+          "not_connected": "Nepripojené",
+          "connected": "Pripojené"
+        }
+      },
+      "alarms": {
+        "name": "Aktívne alarmy"
+      },
+      "led_brightness": {
+        "name": "Jas LED"
+      },
+      "comm_timeout": {
+        "name": "Časový limit komunikácie"
+      },
+      "max_current_setting": {
+        "name": "Max. prúd"
+      },
+      "phase_setting": {
+        "name": "Fázy",
+        "state": {
+          "auto": "Automaticky (nabíjačka)",
+          "single": "Jednofázovo",
+          "three": "Trojfázovo"
+        }
+      }
+    },
+    "binary_sensor": {
+      "vehicle_connected": {
+        "name": "Auto pripojené"
+      },
+      "charging": {
+        "name": "Nabíja"
+      },
+      "pwm_enabled": {
+        "name": "Nabíjanie povolené (PWM)"
+      },
+      "boost_active": {
+        "name": "Boost aktívny"
+      },
+      "load_balancing": {
+        "name": "Vyvažovanie záťaže (aplikácia)"
+      },
+      "solar_balancing": {
+        "name": "Solárne vyvažovanie (aplikácia)"
+      },
+      "problem": {
+        "name": "Problém"
+      }
+    },
+    "switch": {
+      "charging_enabled": {
+        "name": "Nabíjanie"
+      }
+    },
+    "number": {
+      "max_current": {
+        "name": "Max. prúd"
+      },
+      "comm_timeout": {
+        "name": "Časový limit komunikácie"
+      }
+    },
+    "select": {
+      "phase_setting": {
+        "name": "Fázy",
+        "state": {
+          "auto": "Automaticky (nabíjačka)",
+          "single": "Jednofázovo",
+          "three": "Trojfázovo"
+        }
+      }
+    },
+    "button": {
+      "boost": {
+        "name": "Boost (táto relácia)"
+      }
+    }
+  }
+}

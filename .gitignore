@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+tools/day1-report-*.json
+.pytest_cache/

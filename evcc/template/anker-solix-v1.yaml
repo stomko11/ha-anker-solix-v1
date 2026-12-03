@@ -1,0 +1,134 @@
+template: anker-solix-v1
+products:
+  - brand: Anker
+    description:
+      generic: SOLIX V1 Smart EV Charger
+capabilities: ["1p3p"]
+requirements:
+  description:
+    de: |
+      Modbus TCP muss in der Anker App aktiviert sein (Gerät → Einstellungen → Integrations).
+      Solarladen und Lastmanagement in der App deaktivieren, damit nur evcc steuert.
+      Der Kommunikations-Timeout der Wallbox (Register 21003) muss länger sein als der Watchdog.
+    en: |
+      Enable Modbus TCP in the Anker app (device → settings → Integrations).
+      Switch off Solar Charging and Load Balancing in the app so that only evcc controls the charger.
+      The charger's communication timeout (register 21003) must be longer than the watchdog.
+params:
+  - name: modbus
+    choice: ["tcpip"]
+    id: 1
+    port: 502
+  - name: watchdog
+    type: duration
+    default: 60s
+    advanced: true
+    description:
+      de: Watchdog
+      en: Watchdog
+    help:
+      de: Der Ladestrom wird spätestens nach der Hälfte dieser Zeit erneut geschrieben.
+      en: The charging current is re-written at least every half of this time.
+render: |
+  type: custom
+  tos: true
+  status:
+    source: js
+    in:
+      - name: cp
+        type: int
+        config:
+          source: modbus
+          {{- include "modbus" . | indent 8 }}
+          register:
+            address: 20092 # CP signal status
+            type: holding
+            decode: uint16
+    script: |
+      (cp == 0) ? "A" : (cp == 3 || cp == 4) ? "B" : (cp == 5 || cp == 6 || cp == 8 || cp == 9) ? "C" : "F"
+  enabled:
+    source: js
+    in:
+      - name: cmd
+        type: int
+        config:
+          source: modbus
+          {{- include "modbus" . | indent 8 }}
+          register:
+            address: 21000 # charging command readback
+            type: holding
+            decode: uint16
+    script: cmd == 1
+  enable:
+    source: js
+    script: |
+      enable ? 1 : 2
+    out:
+      - name: cmd
+        type: int
+        config:
+          source: modbus
+          {{- include "modbus" . | indent 8 }}
+          register:
+            address: 21000 # 1 start, 2 stop
+            type: writesingle
+            decode: uint16
+  maxcurrent:
+    source: watchdog
+    timeout: {{ .watchdog }}
+    set:
+      source: modbus
+      {{- include "modbus" . | indent 4 }}
+      register:
+        address: 21001 # max current, A x 10
+        type: writesingle
+        decode: uint16
+      scale: 10
+  phases1p3p:
+    source: js
+    script: |
+      (phases == 1) ? 1 : 2
+    out:
+      - name: phases
+        type: int
+        config:
+          source: modbus
+          {{- include "modbus" . | indent 8 }}
+          register:
+            address: 21005 # 1 fixed single-phase, 2 fixed three-phase
+            type: writesingle
+            decode: uint16
+  getphases:
+    source: modbus
+    {{- include "modbus" . | indent 2 }}
+    register:
+      address: 20087 # 1 or 3
+      type: holding
+      decode: uint16
+  power:
+    source: modbus
+    {{- include "modbus" . | indent 2 }}
+    register:
+      address: 20068 # total charging active power, W
+      type: holding
+      decode: uint32
+  currents:
+  {{- range $i, $a := list 20059 20060 20061 }}
+    - source: modbus
+      {{- include "modbus" $ | indent 4 }}
+      register:
+        address: {{ $a }}
+        type: holding
+        decode: uint16
+      scale: 0.01
+  {{- end }}
+  voltages:
+  {{- range $i, $a := list 20053 20054 20055 }}
+    - source: modbus
+      {{- include "modbus" $ | indent 4 }}
+      register:
+        address: {{ $a }}
+        type: holding
+        decode: uint16
+      scale: 0.1
+  {{- end }}

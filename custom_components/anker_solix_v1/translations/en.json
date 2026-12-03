@@ -1,0 +1,257 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Anker SOLIX V1",
+        "menu_options": {
+          "search": "Search the network",
+          "manual": "Enter the address"
+        }
+      },
+      "search": {
+        "title": "Search the network",
+        "description": "Looks for V1 chargers with Modbus TCP enabled (Anker app → charger settings → Integrations). Leave the network empty to search the networks Home Assistant is connected to.",
+        "data": {
+          "port": "Modbus port",
+          "network": "Network (optional, e.g. 192.168.1.0/24)"
+        }
+      },
+      "pick": {
+        "title": "Chargers found",
+        "data": {
+          "host": "Charger",
+          "read_only": "Read only (another system such as evcc controls the charger)"
+        }
+      },
+      "manual": {
+        "title": "Enter the address",
+        "description": "Enable Modbus TCP in the Anker app first (charger settings → Integrations).",
+        "data": {
+          "host": "IP address or host name",
+          "port": "Port",
+          "unit_id": "Modbus unit ID",
+          "read_only": "Read only (another system such as evcc controls the charger)"
+        }
+      },
+      "confirm": {
+        "title": "Anker SOLIX V1 found",
+        "description": "Add {model} at {host}?",
+        "data": {
+          "read_only": "Read only (another system such as evcc controls the charger)"
+        }
+      },
+      "reconfigure": {
+        "title": "Change address",
+        "data": {
+          "host": "IP address or host name",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the charger. Is Modbus TCP enabled and the address right?",
+      "not_v1": "A Modbus device answered, but it is not an Anker SOLIX V1.",
+      "none_found": "No V1 charger found. Check that Modbus TCP is enabled, or enter the address.",
+      "bad_network": "Not a valid network (e.g. 192.168.1.0/24).",
+      "network_too_big": "Network too big, use /22 or smaller."
+    },
+    "abort": {
+      "already_configured": "This charger is already set up.",
+      "not_v1": "Not an Anker SOLIX V1.",
+      "reconfigure_successful": "Address updated.",
+      "wrong_device": "A different charger answers at this address."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "read_only": "Read only (another system such as evcc controls the charger)",
+          "scan_interval": "Update interval (s)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "idle": "Idle",
+          "preparing": "Preparing",
+          "charging": "Charging",
+          "charger_paused": "Paused by charger",
+          "vehicle_paused": "Paused by vehicle",
+          "completed": "Completed",
+          "reserving": "Reserved",
+          "disabled": "Disabled",
+          "error": "Error"
+        }
+      },
+      "cp_state": {
+        "name": "Control pilot",
+        "state": {
+          "A": "A",
+          "B1": "B1",
+          "B2": "B2",
+          "C1": "C1",
+          "C2": "C2",
+          "D1": "D1",
+          "D2": "D2",
+          "E": "E",
+          "F": "F",
+          "error": "error"
+        }
+      },
+      "power": {
+        "name": "Power"
+      },
+      "current_l1": {
+        "name": "Current L1"
+      },
+      "current_l2": {
+        "name": "Current L2"
+      },
+      "current_l3": {
+        "name": "Current L3"
+      },
+      "voltage_l1": {
+        "name": "Voltage L1"
+      },
+      "voltage_l2": {
+        "name": "Voltage L2"
+      },
+      "voltage_l3": {
+        "name": "Voltage L3"
+      },
+      "voltage_l1_l2": {
+        "name": "Voltage L1-L2"
+      },
+      "voltage_l2_l3": {
+        "name": "Voltage L2-L3"
+      },
+      "voltage_l3_l1": {
+        "name": "Voltage L3-L1"
+      },
+      "power_l1": {
+        "name": "Power L1"
+      },
+      "power_l2": {
+        "name": "Power L2"
+      },
+      "power_l3": {
+        "name": "Power L3"
+      },
+      "session_energy": {
+        "name": "Session energy"
+      },
+      "session_duration": {
+        "name": "Session duration"
+      },
+      "active_phases": {
+        "name": "Active phases"
+      },
+      "relay1_temp": {
+        "name": "Relay 1 temperature"
+      },
+      "relay2_temp": {
+        "name": "Relay 2 temperature"
+      },
+      "charging_mode": {
+        "name": "Charging mode (app)",
+        "state": {
+          "solar_grid": "Solar + grid",
+          "solar_only": "Solar only"
+        }
+      },
+      "ocpp": {
+        "name": "OCPP",
+        "state": {
+          "not_connected": "Not connected",
+          "connecting": "Connecting",
+          "connected": "Connected"
+        }
+      },
+      "mqtt": {
+        "name": "MQTT",
+        "state": {
+          "not_connected": "Not connected",
+          "connected": "Connected"
+        }
+      },
+      "alarms": {
+        "name": "Active alarms"
+      },
+      "led_brightness": {
+        "name": "LED brightness"
+      },
+      "comm_timeout": {
+        "name": "Communication timeout"
+      },
+      "max_current_setting": {
+        "name": "Max current"
+      },
+      "phase_setting": {
+        "name": "Phases",
+        "state": {
+          "auto": "Automatic (charger)",
+          "single": "Single-phase",
+          "three": "Three-phase"
+        }
+      }
+    },
+    "binary_sensor": {
+      "vehicle_connected": {
+        "name": "Vehicle connected"
+      },
+      "charging": {
+        "name": "Charging"
+      },
+      "pwm_enabled": {
+        "name": "Charging released (PWM)"
+      },
+      "boost_active": {
+        "name": "Boost active"
+      },
+      "load_balancing": {
+        "name": "Load balancing (app)"
+      },
+      "solar_balancing": {
+        "name": "Solar balancing (app)"
+      },
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "switch": {
+      "charging_enabled": {
+        "name": "Charging"
+      }
+    },
+    "number": {
+      "max_current": {
+        "name": "Max current"
+      },
+      "comm_timeout": {
+        "name": "Communication timeout"
+      }
+    },
+    "select": {
+      "phase_setting": {
+        "name": "Phases",
+        "state": {
+          "auto": "Automatic (charger)",
+          "single": "Single-phase",
+          "three": "Three-phase"
+        }
+      }
+    },
+    "button": {
+      "boost": {
+        "name": "Boost (this session)"
+      }
+    }
+  }
+}

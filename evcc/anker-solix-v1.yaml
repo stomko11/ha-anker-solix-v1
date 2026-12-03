@@ -1,0 +1,124 @@
+# Anker SOLIX V1 Smart EV Charger as an evcc custom charger (Modbus TCP).
+#
+# Paste the part under `chargers:` into evcc's UI ("Add charger" -> "User-defined device")
+# or use it in evcc.yaml. Replace 192.168.1.50:502 with your charger's address.
+#
+# Requirements on the charger (Anker app -> charger settings -> Integrations):
+#   - Modbus TCP: on
+#   - Solar Charging and Load Balancing: off (evcc does that now)
+#
+# What it does
+#   status       CP signal 20092 -> A / B / C (D counts as C, E/F/error as F)
+#   enabled      21000 readback: 1 = start (evcc's enable state)
+#   enable       21000: 1 start, 2 stop
+#   maxcurrent   21001: amps x 10, re-written by the watchdog every timeout/2 so the
+#                charger's communication timeout (21003) never trips while evcc runs
+#   phases1p3p   21005: 1 = fixed single-phase, 2 = fixed three-phase (never 0 = Anker auto)
+#   getphases    20087: 1 or 3
+#   power, currents, voltages: 20068, 20059-61 (/100), 20053-55 (/10)
+#
+# tos: true is required by evcc for phase switching: evcc itself stops charging before it
+# switches phases and resumes after the pause.
+
+chargers:
+  - name: anker_v1
+    type: custom
+    tos: true
+    status:
+      source: js
+      in:
+        - name: cp
+          type: int
+          config:
+            source: modbus
+            uri: 192.168.1.50:502
+            id: 1
+            register: { address: 20092, type: holding, decode: uint16 }
+      script: |
+        (cp == 0) ? "A" : (cp == 3 || cp == 4) ? "B" : (cp == 5 || cp == 6 || cp == 8 || cp == 9) ? "C" : "F"
+    enabled:
+      source: js
+      in:
+        - name: cmd
+          type: int
+          config:
+            source: modbus
+            uri: 192.168.1.50:502
+            id: 1
+            register: { address: 21000, type: holding, decode: uint16 }
+      script: cmd == 1
+    enable:
+      source: js
+      script: |
+        enable ? 1 : 2
+      out:
+        - name: cmd
+          type: int
+          config:
+            source: modbus
+            uri: 192.168.1.50:502
+            id: 1
+            register: { address: 21000, type: writesingle, decode: uint16 }
+    maxcurrent:
+      source: watchdog
+      timeout: 60s # charger timeout (21003) must be longer than this, see README
+      set:
+        source: modbus
+        uri: 192.168.1.50:502
+        id: 1
+        register: { address: 21001, type: writesingle, decode: uint16 }
+        scale: 10
+    phases1p3p:
+      source: js
+      script: |
+        (phases == 1) ? 1 : 2
+      out:
+        - name: p
+          type: int
+          config:
+            source: modbus
+            uri: 192.168.1.50:502
+            id: 1
+            register: { address: 21005, type: writesingle, decode: uint16 }
+    getphases:
+      source: modbus
+      uri: 192.168.1.50:502
+      id: 1
+      register: { address: 20087, type: holding, decode: uint16 }
+    power:
+      source: modbus
+      uri: 192.168.1.50:502
+      id: 1
+      register: { address: 20068, type: holding, decode: uint32 }
+    currents:
+      - source: modbus
+        uri: 192.168.1.50:502
+        id: 1
+        register: { address: 20059, type: holding, decode: uint16 }
+        scale: 0.01
+      - source: modbus
+        uri: 192.168.1.50:502
+        id: 1
+        register: { address: 20060, type: holding, decode: uint16 }
+        scale: 0.01
+      - source: modbus
+        uri: 192.168.1.50:502
+        id: 1
+        register: { address: 20061, type: holding, decode: uint16 }
+        scale: 0.01
+    voltages:
+      - source: modbus
+        uri: 192.168.1.50:502
+        id: 1
+        register: { address: 20053, type: holding, decode: uint16 }
+        scale: 0.1
+      - source: modbus
+        uri: 192.168.1.50:502
+        id: 1
+        register: { address: 20054, type: holding, decode: uint16 }
+        scale: 0.1
+      - source: modbus
+        uri: 192.168.1.50:502
+        id: 1
+        register: { address: 20055, type: holding, decode: uint16 }
+        scale: 0.1

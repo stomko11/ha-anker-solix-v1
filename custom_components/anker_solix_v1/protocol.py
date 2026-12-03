@@ -1,0 +1,190 @@
+"""Register map and decoding for the Anker SOLIX V1 Smart EV Charger (Modbus TCP).
+
+Source: "Anker SOLIX V1 Smart EV Charger Modbus Protocol", V1.0.0 (30-11-2025).
+Pure Python, no Home Assistant imports: shared by the integration, the simulator and the
+day-one check tool.
+
+Notes on the document, verified or to be verified on a real charger:
+- 32-bit values are assumed big-endian word order (high word first).
+- "Maximum Current Setting" (21001) is listed with unit "W" and gain 10; the comment talks
+  about amps. We treat it as amps x 10 (16 A -> 160). CURRENT_SCALE below.
+- The register function (holding vs input) is not stated. RW registers are holding registers
+  (read FC03, write FC06). For the read-only block the client tries holding first and falls
+  back to input registers.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+DEFAULT_PORT = 502
+DEFAULT_UNIT_ID = 1
+
+# Device model prefix of all supported variants (A5191GZ2, A5191VZ0, A51913Z0, ...)
+MODEL_PREFIX = "A5191"
+
+# Blocks read in one request each
+IDENT_START, IDENT_COUNT = 20000, 41  # product number .. maximum output current
+ALARM_START, ALARM_COUNT = 20041, 12
+LIVE_START, LIVE_COUNT = 20053, 48  # 20053 .. 20100
+CTRL_START, CTRL_COUNT = 21000, 6  # 21000 .. 21005
+
+# Writable registers
+REG_CHARGING_COMMAND = 21000  # 1 start, 2 stop
+REG_MAX_CURRENT = 21001  # amps x CURRENT_SCALE
+REG_BOOST = 21002  # 1 = on (once per session)
+REG_TIMEOUT = 21003  # seconds, > 5
+REG_PHASES = 21005  # 0 auto, 1 fixed single, 2 fixed three
+
+CURRENT_SCALE = 10
+CMD_START, CMD_STOP = 1, 2
+PHASE_AUTO, PHASE_SINGLE, PHASE_THREE = 0, 1, 2
+MIN_TIMEOUT = 6
+MIN_CHARGE_CURRENT = 6
+
+CP_STATES = {
+    0: "A",  # 12 V, no vehicle
+    3: "B1",
+    4: "B2",  # 9 V, vehicle connected
+    5: "C1",
+    6: "C2",  # 6 V, charging
+    7: "error",
+    8: "D1",
+    9: "D2",  # 3 V, charging with ventilation
+    10: "E",  # 0 V
+    11: "F",  # -12 V
+}
+
+CHARGING_STATUS = {
+    0: "idle",
+    1: "preparing",
+    2: "charging",
+    3: "charger_paused",
+    4: "vehicle_paused",
+    5: "completed",
+    6: "reserving",
+    7: "disabled",
+    8: "error",
+}
+
+CHARGING_MODE = {0: "solar_grid", 1: "solar_only"}
+OCPP_STATUS = {0: "not_connected", 1: "connecting", 2: "connected"}
+MQTT_STATUS = {0: "not_connected", 1: "connected"}
+PHASE_SETTING = {PHASE_AUTO: "auto", PHASE_SINGLE: "single", PHASE_THREE: "three"}
+
+
+def iec_state(cp_raw: int | None) -> str | None:
+    """IEC 61851 state letter (A/B/C/D/E/F) from the CP signal status register."""
+    s = CP_STATES.get(cp_raw) if cp_raw is not None else None
+    if s is None:
+        return None
+    return "F" if s == "error" else s[0]
+
+
+def u32(regs: list[int], i: int) -> int:
+    return (regs[i] << 16) | regs[i + 1]
+
+
+def s32(regs: list[int], i: int) -> int:
+    v = u32(regs, i)
+    return v - (1 << 32) if v & 0x80000000 else v
+
+
+def s16(v: int) -> int:
+    return v - 0x10000 if v & 0x8000 else v
+
+
+def string(regs: list[int]) -> str:
+    raw = b"".join(bytes([(r >> 8) & 0xFF, r & 0xFF]) for r in regs)
+    return raw.replace(b"\x00", b"").decode("ascii", "replace").strip()
+
+
+@dataclass
+class Identity:
+    product_number: int
+    model: str
+    serial: str
+    software: str
+    hardware: str
+    rated_power_w: int
+    min_output_current: int
+    max_output_current: int
+
+    @property
+    def is_v1(self) -> bool:
+        return self.model.upper().startswith(MODEL_PREFIX)
+
+
+def parse_identity(regs: list[int]) -> Identity:
+    """Decode 20000..20040 (IDENT_COUNT registers)."""
+    return Identity(
+        product_number=regs[0],
+        model=string(regs[1:11]),
+        serial=string(regs[11:23]),
+        software=string(regs[23:29]),
+        hardware=string(regs[29:35]),
+        rated_power_w=s32(regs, 35),
+        min_output_current=s32(regs, 37),
+        max_output_current=s32(regs, 39),
+    )
+
+
+def parse_alarms(regs: list[int]) -> list[int]:
+    """Active alarm bits as numbers: word n bit b -> n*16 + b (n, b 0-based)."""
+    return [w * 16 + b for w, val in enumerate(regs) for b in range(16) if val & (1 << b)]
+
+
+def parse_live(regs: list[int]) -> dict:
+    """Decode 20053..20100 (LIVE_COUNT registers)."""
+    o = lambda a: a - LIVE_START  # noqa: E731
+    return {
+        "voltage_l1": regs[o(20053)] / 10,
+        "voltage_l2": regs[o(20054)] / 10,
+        "voltage_l3": regs[o(20055)] / 10,
+        "voltage_l1_l2": regs[o(20056)] / 10,
+        "voltage_l2_l3": regs[o(20057)] / 10,
+        "voltage_l3_l1": regs[o(20058)] / 10,
+        "current_l1": regs[o(20059)] / 100,
+        "current_l2": regs[o(20060)] / 100,
+        "current_l3": regs[o(20061)] / 100,
+        "power_l1": u32(regs, o(20062)),
+        "power_l2": u32(regs, o(20064)),
+        "power_l3": u32(regs, o(20066)),
+        "power": u32(regs, o(20068)),
+        "reactive_l1": u32(regs, o(20070)),
+        "reactive_l2": u32(regs, o(20072)),
+        "reactive_l3": u32(regs, o(20074)),
+        "apparent_l1": u32(regs, o(20076)),
+        "apparent_l2": u32(regs, o(20078)),
+        "apparent_l3": u32(regs, o(20080)),
+        "session_duration": u32(regs, o(20082)),
+        "session_energy": u32(regs, o(20084)),  # Wh
+        "pwm_enabled": regs[o(20086)] == 1,
+        "phase_mode": regs[o(20087)],  # 1 or 3
+        "charging_mode": CHARGING_MODE.get(regs[o(20088)]),
+        "load_balancing": regs[o(20089)] == 1,
+        "solar_balancing": regs[o(20090)] == 1,
+        "cp_voltage_raw": regs[o(20091)],
+        "cp_raw": regs[o(20092)],
+        "cp_state": CP_STATES.get(regs[o(20092)]),
+        "relay1_temp": s16(regs[o(20093)]),
+        "relay2_temp": s16(regs[o(20094)]),
+        "boost": regs[o(20095)] == 1,
+        "led_brightness": regs[o(20096)],
+        "status_raw": regs[o(20097)],
+        "status": CHARGING_STATUS.get(regs[o(20097)]),
+        "ocpp": OCPP_STATUS.get(regs[o(20099)]),
+        "mqtt": MQTT_STATUS.get(regs[o(20100)]),
+    }
+
+
+def parse_control(regs: list[int]) -> dict:
+    """Decode 21000..21005 (CTRL_COUNT registers)."""
+    return {
+        "command": regs[0],
+        "max_current": regs[1] / CURRENT_SCALE,
+        "boost_set": regs[2],
+        "timeout": regs[3],
+        "phase_setting": PHASE_SETTING.get(regs[5]),
+        "phase_setting_raw": regs[5],
+    }

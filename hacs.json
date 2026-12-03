@@ -1,0 +1,5 @@
+{
+  "name": "Anker SOLIX V1 EV Charger (local)",
+  "render_readme": true,
+  "homeassistant": "2025.1.0"
+}

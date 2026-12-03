@@ -1,0 +1,72 @@
+# Anker SOLIX V1 – Modbus TCP register map
+
+Summary of Anker's "Anker SOLIX V1 Smart EV Charger Modbus Protocol" V1.0.0 (30-11-2025), as
+used by this integration, the simulator and the evcc template. The document itself is Anker's
+and is not redistributed here; get it from Anker support.
+
+**Connection:** Modbus TCP server on port 502 (Ethernet or Wi-Fi), at most **two clients at
+the same time**. Enable it in the Anker app: charger → settings → *Integrations* → Modbus TCP.
+
+**Open points, answered by `tools/day1-check.py` on a real charger:**
+
+| Question | Assumption today |
+|---|---|
+| Read-only block: holding (FC03) or input (FC04) registers? | Integration tries holding first, falls back to input, remembers the result. |
+| 32-bit word order | High word first. |
+| 21001 scaling (document says unit "W", gain 10) | Amps × 10 (16 A → 160). |
+| What resets the communication timeout 21003 | Unknown. evcc's watchdog re-writes the current every timeout/2 either way. |
+| mDNS announcement (`_anker_power._udp`) | Unknown; the config flow can scan the network instead. |
+
+## Identity (read-only)
+
+| Address | Name | Type | Notes |
+|---|---|---|---|
+| 20000 | Product number | UINT16 | |
+| 20001–20010 | Model name | STRING (10) | A5191GZ2, A5191VZ0, A51913Z0, … |
+| 20011–20022 | Serial number | STRING (12) | |
+| 20023–20028 | Software version | STRING (6) | |
+| 20029–20034 | Hardware version | STRING (6) | |
+| 20035 | Rated power | INT32 | W |
+| 20037 | Minimum output current | INT32 | unit listed as W in the document |
+| 20039 | Maximum output current | INT32 | unit listed as kVA in the document |
+| 20041–20052 | Alarm information 1–12 | UINT16 | one bit per alarm |
+
+## Live values (read-only)
+
+| Address | Name | Type | Scale |
+|---|---|---|---|
+| 20053–20055 | L1/L2/L3-N voltage | UINT16 | ÷10 V |
+| 20056–20058 | L1-L2 / L2-L3 / L3-L1 voltage | UINT16 | ÷10 V |
+| 20059–20061 | L1/L2/L3 current | UINT16 | ÷100 A |
+| 20062/64/66 | L1/L2/L3 active power | UINT32 | W |
+| 20068 | Total charging active power | UINT32 | W |
+| 20070/72/74 | L1/L2/L3 reactive power | UINT32 | |
+| 20076/78/80 | L1/L2/L3 apparent power | UINT32 | |
+| 20082 | Current session duration | UINT32 | s |
+| 20084 | Current session energy | UINT32 | Wh (no lifetime counter) |
+| 20086 | PWM enabled | UINT16 | 0/1 |
+| 20087 | Single/three-phase operating mode | UINT16 | 1 single, 3 three |
+| 20088 | Charging mode | UINT16 | 0 solar + grid, 1 solar only |
+| 20089 | Load balancing enabled | UINT16 | 0/1 |
+| 20090 | Solar power balancing enabled | UINT16 | 0/1 |
+| 20091 | CP acquisition voltage | UINT16 | |
+| 20092 | CP signal status | UINT16 | 0 A, 3/4 B, 5/6 C, 7 error, 8/9 D, 10 E, 11 F |
+| 20093/20094 | Relay 1/2 temperature | INT16 | °C |
+| 20095 | Boost mode | UINT16 | 0/1 |
+| 20096 | LED brightness | UINT16 | % |
+| 20097 | Charging status | UINT16 | 0 idle, 1 preparing, 2 charging, 3 charger paused, 4 vehicle paused, 5 completed, 6 reserving, 7 disabled, 8 error |
+| 20099 | OCPP connection | UINT16 | 0 no, 1 connecting, 2 connected |
+| 20100 | MQTT connection | UINT16 | 0 no, 1 connected |
+
+## Control (read-write, holding registers)
+
+| Address | Name | Values |
+|---|---|---|
+| 21000 | Charging command | 1 start, 2 stop |
+| 21001 | Maximum current | A × 10 (0–160 / 0–320); below 6 A the charger pauses |
+| 21002 | Boost mode | 1 on (for the current session) |
+| 21003 | Communication timeout | seconds, > 5 |
+| 21004 | reserved | |
+| 21005 | Number of charging phases | 0 automatic (charger's own strategy), 1 fixed single-phase, 2 fixed three-phase |
+
+For evcc phase switching only 1 and 2 are used: with 0 the charger's own logic would fight evcc.

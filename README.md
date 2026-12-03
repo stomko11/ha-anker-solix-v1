@@ -1,0 +1,85 @@
+# Anker SOLIX V1 EV Charger – local Home Assistant integration
+
+Local Modbus TCP integration for the **Anker SOLIX V1 Smart EV Charger** (A5191…): no cloud,
+data every 5 seconds, start/stop, current, **1/3-phase switching**, boost. Plus a ready
+**evcc** charger (custom config and template) with phase switching, and a simulator to
+develop without a charger.
+
+> Status: built against Anker's Modbus protocol V1.0.0 and tested with the included
+> simulator, Home Assistant 2026.12 and evcc 0.320. Verification on a real charger is
+> pending – run `tools/day1-check.py` and open an issue with the report if something differs.
+
+## Before you start
+
+In the Anker app: charger → settings → **Integrations** → enable **Modbus TCP**, and note the
+IP address. Give the charger a fixed IP in your router.
+
+The charger accepts **at most two Modbus clients**. If evcc controls the charger, add the HA
+integration in **read-only** mode (or read the values from evcc), and switch off *Solar
+Charging* and *Load Balancing* in the Anker app.
+
+## Home Assistant
+
+Install with HACS (custom repository, type *Integration*) or copy
+`custom_components/anker_solix_v1` to `/config/custom_components/`, restart, then
+*Settings → Devices & services → Add integration → Anker SOLIX V1*:
+
+- **Search the network** – scans the networks Home Assistant is on (or a network you enter)
+  for chargers with Modbus TCP enabled, or
+- **Enter the address** – IP, port (502) and unit ID (1).
+
+Chargers announcing `_anker_power._udp` over mDNS are discovered automatically.
+
+| Entities | |
+|---|---|
+| Sensors | status, control pilot, power, current and voltage per phase, line voltages and power per phase (disabled by default), session energy and duration, active phases, relay temperatures, charging mode / load balancing from the app, OCPP and MQTT status, active alarms |
+| Binary sensors | vehicle connected, charging, PWM released, boost active, problem |
+| Controls (not in read-only mode) | charging on/off, max current (6–16/32 A), phases (automatic / single / three), communication timeout, boost button |
+
+Options: read-only mode, update interval. English and Slovak.
+
+## evcc
+
+`evcc/anker-solix-v1.yaml` – custom charger for evcc's UI (*Add charger → User-defined
+device*) or `evcc.yaml`. Replace the address. Includes 1p/3p switching (`tos: true`), current
+via a watchdog and power/current/voltage measurement.
+
+`evcc/template/anker-solix-v1.yaml` – the same as an evcc template (draft for a pull request
+to evcc), test it with:
+
+```bash
+evcc charger --template evcc/template/anker-solix-v1.yaml --template-type charger
+```
+
+**Communication timeout:** the charger has a timeout register (21003). evcc re-writes the
+current every *watchdog/2* (default 60 s → every 30 s), so set the charger's timeout longer
+than the watchdog, e.g. 120 s (HA: *Communication timeout*, or write 21003).
+
+## Simulator
+
+```bash
+python3 simulator/v1sim.py --port 5020 --rated 16 --phases 3
+curl localhost:8299/plug      # car connected; also /unplug /full /hungry /fault /clear /state
+```
+
+Point HA or evcc at `<this machine>:5020`. It follows the register map in
+[docs/registers.md](docs/registers.md), including the two-client limit, the phase-switch pause
+and the communication timeout (`--timeout-mode any|write`).
+
+## Day-one check (real charger)
+
+```bash
+pip install "pymodbus>=3.6"
+python3 tools/day1-check.py 192.168.1.50            # read-only
+python3 tools/day1-check.py 192.168.1.50 --write    # car connected: current, phases, start/stop
+python3 tools/day1-check.py 192.168.1.50 --write --timeout-test
+```
+
+## Development
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install "pymodbus>=3.8" pytest
+.venv/bin/python -m pytest -q tests
+```
+
+Not affiliated with Anker. MIT licence.
