@@ -69,7 +69,8 @@
         "title": "Možnosti",
         "data": {
           "read_only": "Iba čítanie (nabíjačku riadi iný systém, napr. evcc)",
-          "scan_interval": "Interval aktualizácie (s)"
+          "scan_interval": "Interval aktualizácie (s)",
+          "keepalive": "Udržiavať časový limit komunikácie nabíjačky (prepisovať prúd každú polovicu limitu)"
         }
       }
     }
@@ -197,8 +198,19 @@
         "name": "Fázy",
         "state": {
           "auto": "Automaticky (nabíjačka)",
-          "single": "Jednofázovo",
-          "three": "Trojfázovo"
+          "1": "Jednofázovo",
+          "3": "Trojfázovo"
+        }
+      },
+      "charge_state": {
+        "name": "Stav nabíjania (IEC)",
+        "state": {
+          "a": "A – bez auta",
+          "b": "B – auto pripojené",
+          "c": "C – nabíja",
+          "d": "D – nabíja, vetranie",
+          "e": "E – bez napájania",
+          "f": "F – chyba"
         }
       }
     },
@@ -243,8 +255,8 @@
         "name": "Fázy",
         "state": {
           "auto": "Automaticky (nabíjačka)",
-          "single": "Jednofázovo",
-          "three": "Trojfázovo"
+          "1": "Jednofázovo",
+          "3": "Trojfázovo"
         }
       }
     },

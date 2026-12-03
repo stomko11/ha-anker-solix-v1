@@ -9,11 +9,21 @@ from .const import DOMAIN, MANUFACTURER
 from .coordinator import V1Coordinator
 
 
+OBJECT_PREFIX = "anker_v1"
+
+
 class V1Entity(CoordinatorEntity[V1Coordinator]):
+    """Entity IDs are fixed English ids (sensor.anker_v1_power, ...), not derived from the
+    translated name, so evcc's Home Assistant charger template can refer to them. A second
+    charger gets ids ending in _2 from Home Assistant."""
+
     _attr_has_entity_name = True
+    _domain: str = ""
 
     def __init__(self, coordinator: V1Coordinator, key: str) -> None:
         super().__init__(coordinator)
+        if self._domain:
+            self.entity_id = f"{self._domain}.{OBJECT_PREFIX}_{key}"
         ident = coordinator.identity
         uid = coordinator.config_entry.unique_id or coordinator.client.host
         self._attr_unique_id = f"{uid}_{key}"

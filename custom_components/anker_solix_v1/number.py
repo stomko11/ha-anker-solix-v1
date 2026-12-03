@@ -18,6 +18,7 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities: AddE
 
 
 class V1MaxCurrent(V1Entity, NumberEntity):
+    _domain = "number"
     """Charging current limit. Below 6 A the charger pauses, so the slider starts at 6 A."""
 
     _attr_device_class = NumberDeviceClass.CURRENT
@@ -39,6 +40,7 @@ class V1MaxCurrent(V1Entity, NumberEntity):
 
 
 class V1Timeout(V1Entity, NumberEntity):
+    _domain = "number"
     """Communication timeout (21003): how long the charger waits for its controller."""
 
     _attr_device_class = NumberDeviceClass.DURATION

@@ -69,7 +69,8 @@
         "title": "Options",
         "data": {
           "read_only": "Read only (another system such as evcc controls the charger)",
-          "scan_interval": "Update interval (s)"
+          "scan_interval": "Update interval (s)",
+          "keepalive": "Keep the charger's communication timeout alive (re-write the current every half timeout)"
         }
       }
     }
@@ -197,8 +198,19 @@
         "name": "Phases",
         "state": {
           "auto": "Automatic (charger)",
-          "single": "Single-phase",
-          "three": "Three-phase"
+          "1": "Single-phase",
+          "3": "Three-phase"
+        }
+      },
+      "charge_state": {
+        "name": "Charge state (IEC)",
+        "state": {
+          "a": "A – no vehicle",
+          "b": "B – vehicle connected",
+          "c": "C – charging",
+          "d": "D – charging, ventilation",
+          "e": "E – no power",
+          "f": "F – error"
         }
       }
     },
@@ -243,8 +255,8 @@
         "name": "Phases",
         "state": {
           "auto": "Automatic (charger)",
-          "single": "Single-phase",
-          "three": "Three-phase"
+          "1": "Single-phase",
+          "3": "Three-phase"
         }
       }
     },

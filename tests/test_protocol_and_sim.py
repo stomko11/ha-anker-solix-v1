@@ -37,7 +37,7 @@ def test_alarm_bits():
 
 def test_parse_control():
     c = P.parse_control([1, 160, 0, 60, 0, 2])
-    assert c["max_current"] == 16.0 and c["timeout"] == 60 and c["phase_setting"] == "three"
+    assert c["max_current"] == 16.0 and c["timeout"] == 60 and c["phase_setting"] == "3"
 
 
 def _free_port() -> int:

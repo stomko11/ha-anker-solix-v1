@@ -47,6 +47,9 @@ DIAG = EntityCategory.DIAGNOSTIC
 SENSORS: tuple[V1SensorDescription, ...] = (
     V1SensorDescription(key="status", device_class=SensorDeviceClass.ENUM,
                         options=list(P.CHARGING_STATUS.values()), value=lambda d: d.get("status")),
+    # A/B/C/D/E/F as evcc expects (status sensor of its Home Assistant charger)
+    V1SensorDescription(key="charge_state", device_class=SensorDeviceClass.ENUM, options=["A", "B", "C", "D", "E", "F"],
+                        value=lambda d: P.iec_state(d.get("cp_raw"))),
     V1SensorDescription(key="cp_state", device_class=SensorDeviceClass.ENUM, entity_category=DIAG,
                         options=sorted(set(P.CP_STATES.values())), value=lambda d: d.get("cp_state")),
     V1SensorDescription(key="power", device_class=SensorDeviceClass.POWER, native_unit_of_measurement=W,
@@ -101,6 +104,7 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities: AddE
 
 
 class V1Sensor(V1Entity, SensorEntity):
+    _domain = "sensor"
     entity_description: V1SensorDescription
 
     def __init__(self, coordinator, description: V1SensorDescription) -> None:

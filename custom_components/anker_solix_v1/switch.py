@@ -16,6 +16,7 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities: AddE
 
 
 class V1ChargeSwitch(V1Entity, SwitchEntity):
+    _domain = "switch"
     _attr_icon = "mdi:ev-station"
 
     def __init__(self, coordinator) -> None:

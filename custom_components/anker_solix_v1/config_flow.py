@@ -15,6 +15,7 @@ from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from . import protocol as P
 from .client import V1Error, probe, scan
 from .const import (
+    CONF_KEEPALIVE,
     CONF_READ_ONLY,
     CONF_REGISTER_FC,
     CONF_SCAN_INTERVAL,
@@ -141,7 +142,7 @@ class V1ConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_create_entry(
             title=_title(ident),
             data={CONF_HOST: host, CONF_PORT: port, CONF_UNIT_ID: unit, CONF_REGISTER_FC: fc},
-            options={CONF_READ_ONLY: read_only, CONF_SCAN_INTERVAL: DEFAULT_SCAN_INTERVAL},
+            options={CONF_READ_ONLY: read_only, CONF_SCAN_INTERVAL: DEFAULT_SCAN_INTERVAL, CONF_KEEPALIVE: True},
         )
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -177,4 +178,5 @@ class V1OptionsFlow(OptionsFlow):
             vol.Required(CONF_READ_ONLY, default=o.get(CONF_READ_ONLY, False)): bool,
             vol.Required(CONF_SCAN_INTERVAL, default=o.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)):
                 vol.All(int, vol.Range(min=MIN_SCAN_INTERVAL, max=300)),
+            vol.Required(CONF_KEEPALIVE, default=o.get(CONF_KEEPALIVE, True)): bool,
         }))

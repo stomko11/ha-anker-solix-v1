@@ -32,28 +32,26 @@ Chargers announcing `_anker_power._udp` over mDNS are discovered automatically.
 
 | Entities | |
 |---|---|
-| Sensors | status, control pilot, power, current and voltage per phase, line voltages and power per phase (disabled by default), session energy and duration, active phases, relay temperatures, charging mode / load balancing from the app, OCPP and MQTT status, active alarms |
+| Sensors | status, charge state A–F (for evcc), control pilot, power, current and voltage per phase, line voltages and power per phase (disabled by default), session energy and duration, active phases, relay temperatures, charging mode / load balancing from the app, OCPP and MQTT status, active alarms |
 | Binary sensors | vehicle connected, charging, PWM released, boost active, problem |
-| Controls (not in read-only mode) | charging on/off, max current (6–16/32 A), phases (automatic / single / three), communication timeout, boost button |
+| Controls (not in read-only mode) | charging on/off, max current (6–16/32 A), phases (`auto` / `1` / `3`), communication timeout, boost button |
 
-Options: read-only mode, update interval. English and Slovak.
+Options: read-only mode, update interval, keep the communication timeout alive (re-writes the
+current every half timeout, on by default). English and Slovak.
 
 ## evcc
 
-`evcc/anker-solix-v1.yaml` – custom charger for evcc's UI (*Add charger → User-defined
-device*) or `evcc.yaml`. Replace the address. Includes 1p/3p switching (`tos: true`), current
-via a watchdog and power/current/voltage measurement.
+Two ways, both with 1p/3p phase switching – step-by-step in **[docs/evcc.md](docs/evcc.md)**:
 
-`evcc/template/anker-solix-v1.yaml` – the same as an evcc template (draft for a pull request
-to evcc), test it with:
+- **Through Home Assistant** (recommended if you run HA): only Home Assistant talks Modbus to
+  the charger, evcc uses its `homeassistant` charger type with the entities of this
+  integration. As an evcc add-on the URI is simply `http://supervisor/core`.
+  Template: `evcc/template/anker-solix-v1-homeassistant.yaml`.
+- **Directly over Modbus**: `evcc/anker-solix-v1.yaml` (user-defined device) or the template
+  `evcc/template/anker-solix-v1.yaml`.
 
-```bash
-evcc charger --template evcc/template/anker-solix-v1.yaml --template-type charger
-```
-
-**Communication timeout:** the charger has a timeout register (21003). evcc re-writes the
-current every *watchdog/2* (default 60 s → every 30 s), so set the charger's timeout longer
-than the watchdog, e.g. 120 s (HA: *Communication timeout*, or write 21003).
+Entity IDs are fixed English IDs (`sensor.anker_v1_charge_state`, `switch.anker_v1_charging_enabled`,
+`number.anker_v1_max_current`, `select.anker_v1_phase_setting`, …) whatever language HA uses.
 
 ## Simulator
 

@@ -1,0 +1,51 @@
+template: anker-solix-v1-homeassistant
+products:
+  - brand: Anker
+    description:
+      generic: SOLIX V1 Smart EV Charger (via Home Assistant)
+capabilities: ["1p3p"]
+requirements:
+  description:
+    de: |
+      Die Wallbox wird über die Home-Assistant-Integration "Anker SOLIX V1 EV Charger (local)" gesteuert
+      (https://github.com/stomko11/ha-anker-solix-v1), nur Home Assistant spricht Modbus mit der Wallbox.
+      In der Integration "Verbindung halten" aktiviert lassen und den Kommunikations-Timeout der Wallbox setzen (z.B. 120 s).
+      Als evcc-Add-on in Home Assistant: URI http://supervisor/core, keine Anmeldung nötig.
+    en: |
+      The charger is controlled through the Home Assistant integration "Anker SOLIX V1 EV Charger (local)"
+      (https://github.com/stomko11/ha-anker-solix-v1), only Home Assistant talks Modbus to the charger.
+      Keep "keep alive" enabled in the integration and set the charger's communication timeout (e.g. 120 s).
+      With the evcc add-on in Home Assistant: URI http://supervisor/core, no login needed.
+params:
+  - name: uri
+    description:
+      de: Home Assistant URI
+      en: Home Assistant URI
+    default: http://supervisor/core
+    required: true
+  - name: prefix
+    description:
+      de: Entitäts-Präfix
+      en: Entity prefix
+    default: anker_v1
+    advanced: true
+    help:
+      de: anker_v1 für die erste Wallbox, anker_v1_2 für eine zweite
+      en: anker_v1 for the first charger, anker_v1_2 for a second one
+render: |
+  type: homeassistant
+  uri: {{ .uri }}
+  status: sensor.{{ .prefix }}_charge_state
+  enabled: switch.{{ .prefix }}_charging_enabled
+  enable: switch.{{ .prefix }}_charging_enabled
+  maxcurrent: number.{{ .prefix }}_max_current
+  power: sensor.{{ .prefix }}_power
+  currents:
+    - sensor.{{ .prefix }}_current_l1
+    - sensor.{{ .prefix }}_current_l2
+    - sensor.{{ .prefix }}_current_l3
+  voltages:
+    - sensor.{{ .prefix }}_voltage_l1
+    - sensor.{{ .prefix }}_voltage_l2
+    - sensor.{{ .prefix }}_voltage_l3
+  phases: select.{{ .prefix }}_phase_setting

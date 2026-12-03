@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
@@ -11,7 +12,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from . import protocol as P
 from .client import V1Client, V1Error
-from .const import CONF_READ_ONLY, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import CONF_KEEPALIVE, CONF_READ_ONLY, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,7 +27,9 @@ class V1Coordinator(DataUpdateCoordinator[dict]):
         self.client = client
         self.identity = identity
         self.read_only: bool = entry.options.get(CONF_READ_ONLY, False)
+        self.keepalive: bool = entry.options.get(CONF_KEEPALIVE, True)
         self.raw_last: dict | None = None
+        self._last_write = 0.0
 
     @property
     def max_current(self) -> int:
@@ -40,12 +43,32 @@ class V1Coordinator(DataUpdateCoordinator[dict]):
         except V1Error as err:
             raise UpdateFailed(str(err)) from err
         self.raw_last = data
+        await self._keepalive(data)
         return data
+
+    async def _keepalive(self, data: dict) -> None:
+        """Re-write the current limit every half communication timeout (21003).
+
+        A controller that only writes on change (evcc through Home Assistant, automations)
+        would otherwise let the timeout expire and the charger fall back to its own limit.
+        If Home Assistant stops, the charger still falls back after the timeout - on purpose.
+        """
+        timeout = data.get("timeout") or 0
+        if self.read_only or not self.keepalive or timeout < P.MIN_TIMEOUT:
+            return
+        if time.monotonic() - self._last_write < timeout / 2 - self.update_interval.total_seconds():
+            return
+        try:
+            await self.client.write(P.REG_MAX_CURRENT, round(data["max_current"] * P.CURRENT_SCALE))
+            self._last_write = time.monotonic()
+        except V1Error as err:
+            _LOGGER.warning("keepalive write failed: %s", err)
 
     async def async_write(self, address: int, value: int) -> None:
         if self.read_only:
             raise V1Error("integration is in read-only mode")
         try:
             await self.client.write(address, value)
+            self._last_write = time.monotonic()
         finally:
             await self.async_refresh()

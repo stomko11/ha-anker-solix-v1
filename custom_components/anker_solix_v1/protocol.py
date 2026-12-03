@@ -70,7 +70,8 @@ CHARGING_STATUS = {
 CHARGING_MODE = {0: "solar_grid", 1: "solar_only"}
 OCPP_STATUS = {0: "not_connected", 1: "connecting", 2: "connected"}
 MQTT_STATUS = {0: "not_connected", 1: "connected"}
-PHASE_SETTING = {PHASE_AUTO: "auto", PHASE_SINGLE: "single", PHASE_THREE: "three"}
+# select options: evcc's Home Assistant charger switches phases via a select with options "1" and "3"
+PHASE_SETTING = {PHASE_AUTO: "auto", PHASE_SINGLE: "1", PHASE_THREE: "3"}
 
 
 def iec_state(cp_raw: int | None) -> str | None:

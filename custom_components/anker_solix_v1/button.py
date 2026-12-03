@@ -16,6 +16,7 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities: AddE
 
 
 class V1BoostButton(V1Entity, ButtonEntity):
+    _domain = "button"
     _attr_icon = "mdi:rocket-launch"
 
     def __init__(self, coordinator) -> None:

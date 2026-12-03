@@ -6,6 +6,7 @@ MANUFACTURER = "Anker"
 CONF_UNIT_ID = "unit_id"
 CONF_READ_ONLY = "read_only"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_KEEPALIVE = "keepalive"
 CONF_REGISTER_FC = "register_fc"  # "holding" | "input", detected at setup
 
 DEFAULT_SCAN_INTERVAL = 5

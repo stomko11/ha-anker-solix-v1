@@ -18,6 +18,7 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities: AddE
 
 
 class V1PhaseSelect(V1Entity, SelectEntity):
+    _domain = "select"
     _attr_icon = "mdi:sine-wave"
     _attr_options = list(P.PHASE_SETTING.values())
 

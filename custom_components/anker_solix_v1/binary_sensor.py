@@ -45,6 +45,7 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities: AddE
 
 
 class V1Binary(V1Entity, BinarySensorEntity):
+    _domain = "binary_sensor"
     entity_description: V1BinaryDescription
 
     def __init__(self, coordinator, description: V1BinaryDescription) -> None:
