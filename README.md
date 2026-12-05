@@ -15,9 +15,10 @@ develop without a charger.
 In the Anker app: charger → settings → **Integrations** → enable **Modbus TCP**, and note the
 IP address. Give the charger a fixed IP in your router.
 
-The charger accepts **at most two Modbus clients**. If evcc controls the charger, add the HA
-integration in **read-only** mode (or read the values from evcc), and switch off *Solar
-Charging* and *Load Balancing* in the Anker app.
+The charger accepts **at most two Modbus clients**. If you use evcc and Home Assistant, let
+only Home Assistant connect and point evcc at Home Assistant (see [evcc](#evcc)). If evcc
+connects directly, add this integration in **read-only** mode. In both cases switch off
+*Solar Charging* and *Load Balancing* in the Anker app.
 
 ## Home Assistant
 
@@ -40,13 +41,18 @@ Chargers announcing `_anker_power._udp` over mDNS are discovered automatically.
 ### Current limit and charging current
 
 - **Current limit** (`number.anker_v1_current_limit`, settings) is your cap, e.g. what the
-  wiring allows. Home Assistant stores it, not the charger.
+  wiring allows. **It exists only in Home Assistant.** The charger does not know about it.
 - **Charging current** (`number.anker_v1_max_current`, register 21001) is what evcc or you set,
   in 0.1 A steps, never above the limit. If anything else (the Anker app, another Modbus
   client) writes a higher value, the integration sets it back to the limit on the next poll.
 
 Register 21001 is the *max current* in the **Modbus** section of the Anker app. It is separate
-from the charger's own max current setting in the app.
+from the charger's own max current setting in the app, and a fresh charger shows its rated
+current there (32 A on a 22 kW model).
+
+While Home Assistant is down nobody enforces the limit, so also set the charger's own max
+current in the Anker app to the same value. Details:
+[docs/evcc.md – How the current limit works](docs/evcc.md#how-the-current-limit-works).
 
 ### Energy (daily / monthly) without an extra meter
 
@@ -70,11 +76,14 @@ current every half timeout, on by default). English and Slovak.
 Two ways, both with 1p/3p phase switching – step-by-step in **[docs/evcc.md](docs/evcc.md)**:
 
 - **Through Home Assistant** (recommended if you run HA): only Home Assistant talks Modbus to
-  the charger, evcc uses its `homeassistant` charger type with the entities of this
-  integration. As an evcc add-on the URI is simply `http://supervisor/core`.
-  Template: `evcc/template/anker-solix-v1-homeassistant.yaml`.
-- **Directly over Modbus**: `evcc/anker-solix-v1.yaml` (user-defined device) or the template
-  `evcc/template/anker-solix-v1.yaml`.
+  the charger, so one of the two Modbus slots stays free and the current limit is enforced.
+  evcc uses its built-in *Home Assistant* charger with the entities of this integration. As
+  an evcc add-on the URI is simply `http://supervisor/core`.
+- **Directly over Modbus**: `evcc/anker-solix-v1.yaml` pasted as a user-defined device.
+
+Nothing to install or run in evcc: you add the charger in the evcc UI (or `evcc.yaml`) and
+fill in the entity IDs. The files in `evcc/template/` are drafts for a pull request to evcc
+and are not needed.
 
 Entity IDs are fixed English IDs (`sensor.anker_v1_charge_state`, `switch.anker_v1_charging_enabled`,
 `number.anker_v1_max_current`, `select.anker_v1_phases_1p3p`, …) whatever language HA uses.
