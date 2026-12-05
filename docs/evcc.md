@@ -24,7 +24,7 @@ evcc is configured in YAML (or in its web UI) – there is no XML. Two ways, pic
    | Charging status | `sensor.anker_v1_charge_state` (A/B/C/D/E/F) |
    | Enabled status | `switch.anker_v1_charging_enabled` |
    | Enable switch | `switch.anker_v1_charging_enabled` |
-   | Maximum current [A] | `number.anker_v1_max_current` |
+   | Maximum current [A] | `number.anker_v1_max_current` (*Charging current*, 0.1 A steps) |
    | Power | `sensor.anker_v1_power` |
    | Energy | `sensor.anker_v1_total_energy` (kWh, lifetime) |
    | L1/L2/L3 current | `sensor.anker_v1_current_l1` / `_l2` / `_l3` |
@@ -36,7 +36,9 @@ evcc is configured in YAML (or in its web UI) – there is no XML. Two ways, pic
    the integration option **Keep the charger's communication timeout alive** on (default).
    Home Assistant then re-writes the current every half timeout, because evcc only writes it
    when it changes. If Home Assistant stops, the charger falls back after the timeout.
-4. In the Anker app switch off *Solar Charging* and *Load Balancing*.
+4. Set **Current limit** (`number.anker_v1_current_limit`) to your cap, e.g. 14 A. The
+   charging current cannot go above it, whoever writes it.
+5. In the Anker app switch off *Solar Charging* and *Load Balancing*.
 
 ### 2. evcc web UI (evcc ≥ 0.3xx)
 
@@ -46,10 +48,11 @@ evcc is configured in YAML (or in its web UI) – there is no XML. Two ways, pic
   (no login needed), otherwise your HA address, e.g. `http://homeassistant.local:8123`
   (evcc then asks you to authorise the HA instance).
 - Fill in the entities from the table above (the UI suggests them). Under *advanced*:
-  power, energy, currents, voltages and **Phase switching** `select.anker_v1_phases_1p3p`.
+  power, energy, currents, voltages, **Phase switching** `select.anker_v1_phases_1p3p` and
+  **0.1A current steps** (on).
 
 Then *Add loadpoint*, pick this charger, **Phases: automatic**, minimum current 6 A,
-maximum 16 A (11 kW) or 32 A (22 kW).
+maximum = your current limit (e.g. 14 A; at most 16 A for 11 kW or 32 A for 22 kW).
 
 ### 2b. or evcc.yaml
 
@@ -62,6 +65,7 @@ chargers:
     enabled: switch.anker_v1_charging_enabled
     enable: switch.anker_v1_charging_enabled
     maxcurrent: number.anker_v1_max_current
+    milliamps: true                     # 0.1 A steps
     power: sensor.anker_v1_power
     energy: sensor.anker_v1_total_energy
     currents:

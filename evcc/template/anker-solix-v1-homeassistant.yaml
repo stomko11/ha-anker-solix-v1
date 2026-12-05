@@ -39,6 +39,7 @@ render: |
   enabled: switch.{{ .prefix }}_charging_enabled
   enable: switch.{{ .prefix }}_charging_enabled
   maxcurrent: number.{{ .prefix }}_max_current
+  milliamps: true
   power: sensor.{{ .prefix }}_power
   energy: sensor.{{ .prefix }}_total_energy
   currents:

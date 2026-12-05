@@ -247,10 +247,13 @@
     },
     "number": {
       "max_current": {
-        "name": "Max. prúd"
+        "name": "Nabíjací prúd"
       },
       "comm_timeout": {
         "name": "Časový limit komunikácie"
+      },
+      "current_limit": {
+        "name": "Limit prúdu"
       }
     },
     "select": {

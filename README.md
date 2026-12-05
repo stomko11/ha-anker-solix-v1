@@ -35,7 +35,18 @@ Chargers announcing `_anker_power._udp` over mDNS are discovered automatically.
 |---|---|
 | Sensors | status, charge state A–F (for evcc), control pilot, power, current and voltage per phase, line voltages and power per phase (disabled by default), session energy and duration, active phases, relay temperatures, charging mode / load balancing from the app, OCPP and MQTT status, active alarms |
 | Binary sensors | vehicle connected, charging, PWM released, boost active, problem |
-| Controls (not in read-only mode) | charging on/off, max current (6–16/32 A), phases (`auto` / `1` / `3`), phases for evcc (`1` / `3`), communication timeout, boost button |
+| Controls (not in read-only mode) | charging on/off, current limit (user cap, e.g. 14 A), charging current (6 A up to the limit, 0.1 A steps), phases (`auto` / `1` / `3`), phases for evcc (`1` / `3`), communication timeout, boost button |
+
+### Current limit and charging current
+
+- **Current limit** (`number.anker_v1_current_limit`, settings) is your cap, e.g. what the
+  wiring allows. Home Assistant stores it, not the charger.
+- **Charging current** (`number.anker_v1_max_current`, register 21001) is what evcc or you set,
+  in 0.1 A steps, never above the limit. If anything else (the Anker app, another Modbus
+  client) writes a higher value, the integration sets it back to the limit on the next poll.
+
+Register 21001 is the *max current* in the **Modbus** section of the Anker app. It is separate
+from the charger's own max current setting in the app.
 
 ### Energy (daily / monthly) without an extra meter
 
