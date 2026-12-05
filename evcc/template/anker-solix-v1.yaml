@@ -42,7 +42,7 @@ render: |
           {{- include "modbus" . | indent 8 }}
           register:
             address: 20092 # CP signal status
-            type: holding
+            type: input
             decode: uint16
     script: |
       (cp == 0) ? "A" : (cp == 3 || cp == 4) ? "B" : (cp == 5 || cp == 6 || cp == 8 || cp == 9) ? "C" : "F"
@@ -58,7 +58,7 @@ render: |
             address: 21000 # charging command readback
             type: holding
             decode: uint16
-    script: cmd == 1
+    script: cmd == 1 # 0 = no command written yet -> disabled
   enable:
     source: js
     script: |
@@ -102,15 +102,15 @@ render: |
     source: modbus
     {{- include "modbus" . | indent 2 }}
     register:
-      address: 20087 # 1 or 3
-      type: holding
+      address: 20087 # 1 or 3 while charging, 0 otherwise
+      type: input
       decode: uint16
   power:
     source: modbus
     {{- include "modbus" . | indent 2 }}
     register:
       address: 20068 # total charging active power, W
-      type: holding
+      type: input
       decode: uint32
   currents:
   {{- range $i, $a := list 20059 20060 20061 }}
@@ -118,7 +118,7 @@ render: |
       {{- include "modbus" $ | indent 4 }}
       register:
         address: {{ $a }}
-        type: holding
+        type: input
         decode: uint16
       scale: 0.01
   {{- end }}
@@ -128,7 +128,7 @@ render: |
       {{- include "modbus" $ | indent 4 }}
       register:
         address: {{ $a }}
-        type: holding
+        type: input
         decode: uint16
       scale: 0.1
   {{- end }}

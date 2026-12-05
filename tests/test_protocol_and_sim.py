@@ -71,17 +71,18 @@ def test_round_trip(sim):
     async def run():
         c = AsyncModbusTcpClient("127.0.0.1", port=port)
         await c.connect()
-        ident = P.parse_identity((await c.read_holding_registers(P.IDENT_START, count=P.IDENT_COUNT, device_id=1)).registers)
+        ident = P.parse_identity((await c.read_input_registers(P.IDENT_START, count=P.IDENT_COUNT, device_id=1)).registers)
         assert ident.is_v1
         await c.write_register(P.REG_MAX_CURRENT, 100, device_id=1)
         await c.write_register(P.REG_CHARGING_COMMAND, P.CMD_START, device_id=1)
-        live = P.parse_live((await c.read_holding_registers(P.LIVE_START, count=P.LIVE_COUNT, device_id=1)).registers)
+        live = P.parse_live((await c.read_input_registers(P.LIVE_START, count=P.LIVE_COUNT, device_id=1)).registers)
         assert live["status"] == "charging" and live["current_l3"] == 10.0 and live["phase_mode"] == 3
+        assert (await c.read_holding_registers(P.LIVE_START, count=1, device_id=1)).isError()  # RO = input only
         await c.write_register(P.REG_PHASES, P.PHASE_SINGLE, device_id=1)
         live = P.parse_live((await c.read_input_registers(P.LIVE_START, count=P.LIVE_COUNT, device_id=1)).registers)
-        assert live["phase_mode"] == 1 and live["status"] != "charging"  # pause while switching
+        assert live["status"] != "charging"  # pause while switching (20087 is 0 while not charging)
         urllib.request.urlopen(http + "/unplug").read()
-        live = P.parse_live((await c.read_holding_registers(P.LIVE_START, count=P.LIVE_COUNT, device_id=1)).registers)
+        live = P.parse_live((await c.read_input_registers(P.LIVE_START, count=P.LIVE_COUNT, device_id=1)).registers)
         assert P.iec_state(live["cp_raw"]) == "A" and live["power"] == 0
         bad = await c.write_register(P.REG_MAX_CURRENT, 999, device_id=1)
         assert bad.isError()

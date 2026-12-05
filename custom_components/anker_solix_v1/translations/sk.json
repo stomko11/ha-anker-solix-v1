@@ -258,6 +258,13 @@
           "1": "Jednofázovo",
           "3": "Trojfázovo"
         }
+      },
+      "phases_1p3p": {
+        "name": "Fázy pre evcc (1/3)",
+        "state": {
+          "1": "Jednofázovo",
+          "3": "Trojfázovo"
+        }
       }
     },
     "button": {

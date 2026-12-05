@@ -135,7 +135,7 @@ class Charger:
         r[20082], r[20083] = u32w(dur)
         r[20084], r[20085] = u32w(int(self.energy_wh))
         r[20086] = 1 if (self.enabled and self.plugged) else 0
-        r[20087] = 1 if self.active_phases == 1 else 3
+        r[20087] = (1 if self.active_phases == 1 else 3) if ch else 0  # real charger: 0 unless charging
         r[20088] = 0
         r[20089] = 0
         r[20090] = 0
@@ -148,10 +148,10 @@ class Charger:
         else:
             cp = 4 if self.enabled else 3
             status = 4 if (self.enabled and not self.wants) else (3 if self.enabled else 1)
-        r[20091] = {0: 12, 3: 9, 4: 9, 6: 6, 7: 0}.get(cp, 0)
+        r[20091] = {0: 11742, 3: 8900, 4: 8900, 6: 5900, 7: 0}.get(cp, 0)  # mV
         r[20092] = cp
-        r[20093] = 30 + int(cur)
-        r[20094] = 29 + int(cur)
+        r[20093] = 218 + int(cur * 5)  # 0.1 degC
+        r[20094] = 215 + int(cur * 5)
         r[20095] = self.boost
         r[20096] = 100
         r[20097] = status
@@ -211,10 +211,11 @@ class Charger:
 class Server:
     MAX_CLIENTS = 2
 
-    def __init__(self, ch: Charger, input_ok: bool):
+    def __init__(self, ch: Charger, input_ok: bool, holding_ro: bool = False):
         self.ch = ch
         self.clients = 0
         self.input_ok = input_ok
+        self.holding_ro = holding_ro
 
     async def handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
         peer = writer.get_extra_info("peername")
@@ -246,6 +247,9 @@ class Server:
             addr, count = struct.unpack(">HH", pdu[1:5])
             if fc == 4 and not self.input_ok:
                 return err(1)
+            # like the real charger: the read-only block is input registers only
+            if fc == 3 and addr < 21000 and not self.holding_ro:
+                return err(2)
             if not 1 <= count <= 125:
                 return err(3)
             vals = self.ch.read(addr, count)
@@ -313,11 +317,12 @@ async def main():
                     help="what resets the 21003 communication timeout on the simulated charger")
     ap.add_argument("--no-input-registers", action="store_true", help="answer FC04 with an illegal-function error")
     ap.add_argument("--plugged", action="store_true", help="start with a vehicle connected")
+    ap.add_argument("--holding-ro", action="store_true", help="also answer the read-only block as holding registers")
     a = ap.parse_args()
     ch = Charger(a.rated, a.phases, a.model, a.timeout_mode)
     ch.plugged = a.plugged
     ch.tick()
-    srv = Server(ch, not a.no_input_registers)
+    srv = Server(ch, not a.no_input_registers, a.holding_ro)
     mb = await asyncio.start_server(srv.handle, a.host, a.port)
     hs = await http_control(ch, a.http)
     print(f"[sim] Anker SOLIX V1 simulator: modbus {a.host}:{a.port}, control http://0.0.0.0:{a.http}/ "

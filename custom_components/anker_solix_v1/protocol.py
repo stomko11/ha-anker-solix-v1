@@ -8,9 +8,12 @@ Notes on the document, verified or to be verified on a real charger:
 - 32-bit values are assumed big-endian word order (high word first).
 - "Maximum Current Setting" (21001) is listed with unit "W" and gain 10; the comment talks
   about amps. We treat it as amps x 10 (16 A -> 160). CURRENT_SCALE below.
-- The register function (holding vs input) is not stated. RW registers are holding registers
-  (read FC03, write FC06). For the read-only block the client tries holding first and falls
-  back to input registers.
+- The register function (holding vs input) is not stated. Verified on a real charger
+  (A5191, fw 1.0.6.6): the read-only block 20000-20100 answers only as INPUT registers (FC04),
+  the RW block 21000-21005 as holding registers (FC03 read, FC06 write). The client still
+  auto-detects the read-only type.
+- Verified: 32-bit values high word first; 21001 is A x 10 (320 = 32 A on the 22 kW model);
+  20087 reads 0 while no vehicle is charging; relay temperatures are 0.1 degC.
 """
 
 from __future__ import annotations
@@ -165,11 +168,12 @@ def parse_live(regs: list[int]) -> dict:
         "charging_mode": CHARGING_MODE.get(regs[o(20088)]),
         "load_balancing": regs[o(20089)] == 1,
         "solar_balancing": regs[o(20090)] == 1,
-        "cp_voltage_raw": regs[o(20091)],
+        "cp_voltage_raw": regs[o(20091)],  # mV on a real charger (11742 with no vehicle)
         "cp_raw": regs[o(20092)],
         "cp_state": CP_STATES.get(regs[o(20092)]),
-        "relay1_temp": s16(regs[o(20093)]),
-        "relay2_temp": s16(regs[o(20094)]),
+        # document says gain 1; a real charger (fw 1.0.6.6) reports 218 at room temperature -> 0.1 degC
+        "relay1_temp": s16(regs[o(20093)]) / 10,
+        "relay2_temp": s16(regs[o(20094)]) / 10,
         "boost": regs[o(20095)] == 1,
         "led_brightness": regs[o(20096)],
         "status_raw": regs[o(20097)],

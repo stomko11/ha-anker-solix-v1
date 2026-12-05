@@ -28,7 +28,7 @@ evcc is configured in YAML (or in its web UI) – there is no XML. Two ways, pic
    | Power | `sensor.anker_v1_power` |
    | L1/L2/L3 current | `sensor.anker_v1_current_l1` / `_l2` / `_l3` |
    | L1/L2/L3 voltage | `sensor.anker_v1_voltage_l1` / `_l2` / `_l3` |
-   | Phase switching | `select.anker_v1_phase_setting` (options `auto`, `1`, `3`) |
+   | Phase switching | `select.anker_v1_phases_1p3p` (options `1`, `3`; the separate `select.anker_v1_phase_setting` also offers `auto` for use in HA, evcc cannot read `auto`) |
 
    A second charger gets the same IDs ending in `_2`.
 3. Set **Communication timeout** (`number.anker_v1_comm_timeout`) to e.g. **120 s** and leave
@@ -45,7 +45,7 @@ evcc is configured in YAML (or in its web UI) – there is no XML. Two ways, pic
   (no login needed), otherwise your HA address, e.g. `http://homeassistant.local:8123`
   (evcc then asks you to authorise the HA instance).
 - Fill in the entities from the table above (the UI suggests them). Under *advanced*:
-  power, currents, voltages and **Phase switching** `select.anker_v1_phase_setting`.
+  power, currents, voltages and **Phase switching** `select.anker_v1_phases_1p3p`.
 
 Then *Add loadpoint*, pick this charger, **Phases: automatic**, minimum current 6 A,
 maximum 16 A (11 kW) or 32 A (22 kW).
@@ -70,7 +70,7 @@ chargers:
       - sensor.anker_v1_voltage_l1
       - sensor.anker_v1_voltage_l2
       - sensor.anker_v1_voltage_l3
-    phases: select.anker_v1_phase_setting
+    phases: select.anker_v1_phases_1p3p
 
 loadpoints:
   - title: Anker SOLIX V1

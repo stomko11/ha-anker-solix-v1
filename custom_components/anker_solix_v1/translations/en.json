@@ -258,6 +258,13 @@
           "1": "Single-phase",
           "3": "Three-phase"
         }
+      },
+      "phases_1p3p": {
+        "name": "Phases for evcc (1/3)",
+        "state": {
+          "1": "Single-phase",
+          "3": "Three-phase"
+        }
       }
     },
     "button": {

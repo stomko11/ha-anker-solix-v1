@@ -119,6 +119,10 @@ class V1ConfigFlow(ConfigFlow, domain=DOMAIN):
     # --- mDNS (if the V1 announces _anker_power._udp like other Anker Modbus devices)
     async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
         host = str(discovery_info.ip_address)
+        # the V1 announces pn=A5191 sn=... (other Anker devices use the same service type)
+        pn = str((discovery_info.properties or {}).get("pn", ""))
+        if pn and not pn.upper().startswith(P.MODEL_PREFIX):
+            return self.async_abort(reason="not_v1")
         try:
             ident, fc = await probe(host, P.DEFAULT_PORT)
         except V1Error:

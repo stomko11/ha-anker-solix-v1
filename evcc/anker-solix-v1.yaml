@@ -33,7 +33,7 @@ chargers:
             source: modbus
             uri: 192.168.1.50:502
             id: 1
-            register: { address: 20092, type: holding, decode: uint16 }
+            register: { address: 20092, type: input, decode: uint16 }
       script: |
         (cp == 0) ? "A" : (cp == 3 || cp == 4) ? "B" : (cp == 5 || cp == 6 || cp == 8 || cp == 9) ? "C" : "F"
     enabled:
@@ -46,7 +46,7 @@ chargers:
             uri: 192.168.1.50:502
             id: 1
             register: { address: 21000, type: holding, decode: uint16 }
-      script: cmd == 1
+      script: cmd == 1 # 0 = no command written yet -> disabled
     enable:
       source: js
       script: |
@@ -84,41 +84,41 @@ chargers:
       source: modbus
       uri: 192.168.1.50:502
       id: 1
-      register: { address: 20087, type: holding, decode: uint16 }
+      register: { address: 20087, type: input, decode: uint16 }
     power:
       source: modbus
       uri: 192.168.1.50:502
       id: 1
-      register: { address: 20068, type: holding, decode: uint32 }
+      register: { address: 20068, type: input, decode: uint32 }
     currents:
       - source: modbus
         uri: 192.168.1.50:502
         id: 1
-        register: { address: 20059, type: holding, decode: uint16 }
+        register: { address: 20059, type: input, decode: uint16 }
         scale: 0.01
       - source: modbus
         uri: 192.168.1.50:502
         id: 1
-        register: { address: 20060, type: holding, decode: uint16 }
+        register: { address: 20060, type: input, decode: uint16 }
         scale: 0.01
       - source: modbus
         uri: 192.168.1.50:502
         id: 1
-        register: { address: 20061, type: holding, decode: uint16 }
+        register: { address: 20061, type: input, decode: uint16 }
         scale: 0.01
     voltages:
       - source: modbus
         uri: 192.168.1.50:502
         id: 1
-        register: { address: 20053, type: holding, decode: uint16 }
+        register: { address: 20053, type: input, decode: uint16 }
         scale: 0.1
       - source: modbus
         uri: 192.168.1.50:502
         id: 1
-        register: { address: 20054, type: holding, decode: uint16 }
+        register: { address: 20054, type: input, decode: uint16 }
         scale: 0.1
       - source: modbus
         uri: 192.168.1.50:502
         id: 1
-        register: { address: 20055, type: holding, decode: uint16 }
+        register: { address: 20055, type: input, decode: uint16 }
         scale: 0.1

@@ -5,9 +5,10 @@ data every 5 seconds, start/stop, current, **1/3-phase switching**, boost. Plus 
 **evcc** charger (custom config and template) with phase switching, and a simulator to
 develop without a charger.
 
-> Status: built against Anker's Modbus protocol V1.0.0 and tested with the included
-> simulator, Home Assistant 2026.12 and evcc 0.320. Verification on a real charger is
-> pending – run `tools/day1-check.py` and open an issue with the report if something differs.
+> Status: built against Anker's Modbus protocol V1.0.0, verified read-side on a real charger
+> (A5191 22 kW, firmware 1.0.6.6, see [docs/registers.md](docs/registers.md)) and tested with the
+> included simulator, Home Assistant 2026.12 and evcc 0.320. Charging control on the real
+> charger is being tested.
 
 ## Before you start
 
@@ -34,7 +35,7 @@ Chargers announcing `_anker_power._udp` over mDNS are discovered automatically.
 |---|---|
 | Sensors | status, charge state A–F (for evcc), control pilot, power, current and voltage per phase, line voltages and power per phase (disabled by default), session energy and duration, active phases, relay temperatures, charging mode / load balancing from the app, OCPP and MQTT status, active alarms |
 | Binary sensors | vehicle connected, charging, PWM released, boost active, problem |
-| Controls (not in read-only mode) | charging on/off, max current (6–16/32 A), phases (`auto` / `1` / `3`), communication timeout, boost button |
+| Controls (not in read-only mode) | charging on/off, max current (6–16/32 A), phases (`auto` / `1` / `3`), phases for evcc (`1` / `3`), communication timeout, boost button |
 
 Options: read-only mode, update interval, keep the communication timeout alive (re-writes the
 current every half timeout, on by default). English and Slovak.
@@ -51,7 +52,7 @@ Two ways, both with 1p/3p phase switching – step-by-step in **[docs/evcc.md](d
   `evcc/template/anker-solix-v1.yaml`.
 
 Entity IDs are fixed English IDs (`sensor.anker_v1_charge_state`, `switch.anker_v1_charging_enabled`,
-`number.anker_v1_max_current`, `select.anker_v1_phase_setting`, …) whatever language HA uses.
+`number.anker_v1_max_current`, `select.anker_v1_phases_1p3p`, …) whatever language HA uses.
 
 ## Simulator
 

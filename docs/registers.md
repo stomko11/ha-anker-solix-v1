@@ -7,15 +7,23 @@ and is not redistributed here; get it from Anker support.
 **Connection:** Modbus TCP server on port 502 (Ethernet or Wi-Fi), at most **two clients at
 the same time**. Enable it in the Anker app: charger → settings → *Integrations* → Modbus TCP.
 
-**Open points, answered by `tools/day1-check.py` on a real charger:**
+**Verified on a real charger** (A5191, 22 kW / 32 A, firmware 1.0.6.6, 2026-12-05, `tools/day1-check.py`):
 
-| Question | Assumption today |
+| Question | Answer |
 |---|---|
-| Read-only block: holding (FC03) or input (FC04) registers? | Integration tries holding first, falls back to input, remembers the result. |
-| 32-bit word order | High word first. |
-| 21001 scaling (document says unit "W", gain 10) | Amps × 10 (16 A → 160). |
-| What resets the communication timeout 21003 | Unknown. evcc's watchdog re-writes the current every timeout/2 either way. |
-| mDNS announcement (`_anker_power._udp`) | Unknown; the config flow can scan the network instead. |
+| Read-only block 20000–20100 | **input registers (FC04)** only; holding reads fail |
+| Control block 21000–21005 | holding registers (FC03 read, FC06 write) |
+| 32-bit word order | high word first (rated power 22000 W) |
+| 21001 scaling | amps × 10 (320 = 32 A) |
+| 21000 readback | 0 until a start/stop command has been written |
+| 20087 phase mode | 0 while not charging, 1/3 while charging |
+| Relay temperatures 20093/94 | 0.1 °C (document says gain 1; 218 = 21.8 °C) |
+| CP acquisition voltage 20091 | mV (11742 with no vehicle) |
+| Communication timeout 21003 | 120 s out of the box |
+| Maximum output current 20039 | 32 (A) on the 22 kW model |
+| mDNS | announces `_anker_power._udp`, TXT `pn=A5191 sn=…` → Home Assistant discovers it |
+| What resets the communication timeout | still open: `day1-check.py --timeout-test` |
+| Alarm list | not in the document; one run showed bit 32 (word 3, bit 0) briefly after power-up |
 
 ## Identity (read-only)
 

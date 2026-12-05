@@ -48,4 +48,4 @@ render: |
     - sensor.{{ .prefix }}_voltage_l1
     - sensor.{{ .prefix }}_voltage_l2
     - sensor.{{ .prefix }}_voltage_l3
-  phases: select.{{ .prefix }}_phase_setting
+  phases: select.{{ .prefix }}_phases_1p3p
