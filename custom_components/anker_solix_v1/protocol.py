@@ -193,3 +193,35 @@ def parse_control(regs: list[int]) -> dict:
         "phase_setting": PHASE_SETTING.get(regs[5]),
         "phase_setting_raw": regs[5],
     }
+
+
+class EnergyAccumulator:
+    """Lifetime energy (Wh) from the per-session counter 20084, which restarts at 0 for every
+    charging session. Adds the increase of the session counter; when it goes down, a new session
+    has started and its whole value counts. No separate energy meter needed.
+
+    Limits: energy of a session that starts and ends while nothing polls the charger is not
+    seen; a session that continues across a Home Assistant restart is counted correctly
+    because the last session value is restored with the total.
+    """
+
+    def __init__(self, total_wh: float = 0.0, last_session_wh: float | None = None,
+                 last_duration_s: float | None = None) -> None:
+        self.total_wh = total_wh
+        self.last_session_wh = last_session_wh
+        self.last_duration_s = last_duration_s
+
+    def update(self, session_wh: float | None, duration_s: float | None = None) -> float:
+        if session_wh is None or session_wh < 0:
+            return self.total_wh
+        if self.last_session_wh is None:
+            # first reading ever: start counting from here, do not book the running session twice
+            self.last_session_wh, self.last_duration_s = session_wh, duration_s
+            return self.total_wh
+        # new session: the counter went down, or the session clock restarted (catches a new
+        # session that already passed the old value while nobody was polling)
+        new_session = session_wh < self.last_session_wh or (
+            duration_s is not None and self.last_duration_s is not None and duration_s < self.last_duration_s)
+        self.total_wh += session_wh if new_session else session_wh - self.last_session_wh
+        self.last_session_wh, self.last_duration_s = session_wh, duration_s
+        return self.total_wh

@@ -40,6 +40,7 @@ render: |
   enable: switch.{{ .prefix }}_charging_enabled
   maxcurrent: number.{{ .prefix }}_max_current
   power: sensor.{{ .prefix }}_power
+  energy: sensor.{{ .prefix }}_total_energy
   currents:
     - sensor.{{ .prefix }}_current_l1
     - sensor.{{ .prefix }}_current_l2

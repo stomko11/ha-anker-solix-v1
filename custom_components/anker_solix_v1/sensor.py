@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.sensor import (
+    RestoreSensor,
     SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
@@ -22,7 +23,7 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import protocol as P
@@ -100,7 +101,7 @@ SENSORS: tuple[V1SensorDescription, ...] = (
 
 async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities: AddEntitiesCallback) -> None:
     c = entry.runtime_data
-    async_add_entities(V1Sensor(c, d) for d in SENSORS if c.read_only or not d.ro_only)
+    async_add_entities([*(V1Sensor(c, d) for d in SENSORS if c.read_only or not d.ro_only), V1TotalEnergy(c)])
 
 
 class V1Sensor(V1Entity, SensorEntity):
@@ -122,3 +123,51 @@ class V1Sensor(V1Entity, SensorEntity):
         if self.entity_description.key == "cp_state":
             return {"raw": (self.coordinator.data or {}).get("cp_raw")}
         return None
+
+
+class V1TotalEnergy(V1Entity, RestoreSensor):
+    """Lifetime charged energy built from the session counter (see protocol.EnergyAccumulator).
+
+    total_increasing kWh, so it works in the Energy dashboard and with Utility Meter helpers
+    for daily / monthly values. Survives restarts (last session value kept as attribute).
+    """
+
+    _domain = "sensor"
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+    _attr_suggested_display_precision = 2
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "total_energy")
+        self._acc = P.EnergyAccumulator()
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_sensor_data()
+        state = await self.async_get_last_state()
+        if last is not None and last.native_value is not None:
+            try:
+                total = float(last.native_value) * 1000
+            except (TypeError, ValueError):
+                total = 0.0
+            attrs = state.attributes if state is not None else {}
+            session = attrs.get("last_session_wh")
+            duration = attrs.get("last_session_duration_s")
+            self._acc = P.EnergyAccumulator(total, None if session is None else float(session),
+                                            None if duration is None else float(duration))
+        self._handle_coordinator_update()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        d = self.coordinator.data or {}
+        self._acc.update(d.get("session_energy"), d.get("session_duration"))
+        super()._handle_coordinator_update()
+
+    @property
+    def native_value(self) -> float:
+        return round(self._acc.total_wh / 1000, 3)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"last_session_wh": self._acc.last_session_wh, "last_session_duration_s": self._acc.last_duration_s}

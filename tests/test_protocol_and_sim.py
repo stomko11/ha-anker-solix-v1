@@ -100,3 +100,16 @@ def test_two_client_limit(sim):
     assert third.recv(1) == b""  # closed by the simulator
     for s in (a, b, third):
         s.close()
+
+
+def test_energy_accumulator():
+    a = P.EnergyAccumulator()
+    assert a.update(1500, 600) == 0          # first reading: running session not booked twice
+    assert a.update(2500, 900) == 1000
+    assert a.update(2500, 900) == 1000       # no change
+    assert a.update(300, 60) == 1300         # new session, counter restarted
+    assert a.update(800, 200) == 1800
+    assert a.update(5000, 30) == 6800        # new session already past the old value (clock restarted)
+    assert a.update(None) == 6800
+    b = P.EnergyAccumulator(6800, 5000, 30)  # restored after a restart, same session continues
+    assert b.update(5400, 120) == 7200

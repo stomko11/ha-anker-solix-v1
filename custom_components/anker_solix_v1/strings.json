@@ -212,6 +212,9 @@
           "e": "E – no power",
           "f": "F – error"
         }
+      },
+      "total_energy": {
+        "name": "Total energy"
       }
     },
     "binary_sensor": {

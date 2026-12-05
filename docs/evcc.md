@@ -26,6 +26,7 @@ evcc is configured in YAML (or in its web UI) – there is no XML. Two ways, pic
    | Enable switch | `switch.anker_v1_charging_enabled` |
    | Maximum current [A] | `number.anker_v1_max_current` |
    | Power | `sensor.anker_v1_power` |
+   | Energy | `sensor.anker_v1_total_energy` (kWh, lifetime) |
    | L1/L2/L3 current | `sensor.anker_v1_current_l1` / `_l2` / `_l3` |
    | L1/L2/L3 voltage | `sensor.anker_v1_voltage_l1` / `_l2` / `_l3` |
    | Phase switching | `select.anker_v1_phases_1p3p` (options `1`, `3`; the separate `select.anker_v1_phase_setting` also offers `auto` for use in HA, evcc cannot read `auto`) |
@@ -45,7 +46,7 @@ evcc is configured in YAML (or in its web UI) – there is no XML. Two ways, pic
   (no login needed), otherwise your HA address, e.g. `http://homeassistant.local:8123`
   (evcc then asks you to authorise the HA instance).
 - Fill in the entities from the table above (the UI suggests them). Under *advanced*:
-  power, currents, voltages and **Phase switching** `select.anker_v1_phases_1p3p`.
+  power, energy, currents, voltages and **Phase switching** `select.anker_v1_phases_1p3p`.
 
 Then *Add loadpoint*, pick this charger, **Phases: automatic**, minimum current 6 A,
 maximum 16 A (11 kW) or 32 A (22 kW).
@@ -62,6 +63,7 @@ chargers:
     enable: switch.anker_v1_charging_enabled
     maxcurrent: number.anker_v1_max_current
     power: sensor.anker_v1_power
+    energy: sensor.anker_v1_total_energy
     currents:
       - sensor.anker_v1_current_l1
       - sensor.anker_v1_current_l2

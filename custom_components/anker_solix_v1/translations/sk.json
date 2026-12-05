@@ -212,6 +212,9 @@
           "e": "E – bez napájania",
           "f": "F – chyba"
         }
+      },
+      "total_energy": {
+        "name": "Energia celkom"
       }
     },
     "binary_sensor": {

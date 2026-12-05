@@ -37,6 +37,20 @@ Chargers announcing `_anker_power._udp` over mDNS are discovered automatically.
 | Binary sensors | vehicle connected, charging, PWM released, boost active, problem |
 | Controls (not in read-only mode) | charging on/off, max current (6–16/32 A), phases (`auto` / `1` / `3`), phases for evcc (`1` / `3`), communication timeout, boost button |
 
+### Energy (daily / monthly) without an extra meter
+
+The charger only reports the energy of the current session, which restarts for every session.
+The integration builds **Total energy** (`sensor.anker_v1_total_energy`, kWh, lifetime) from it:
+it adds what each session charges and keeps its value across restarts. Use it
+
+- in the **Energy dashboard** (*Settings → Dashboards → Energy → Add consumption*): daily,
+  weekly, monthly and yearly values come from there, or
+- with **Utility Meter** helpers (*Settings → Devices & services → Helpers → Utility Meter*,
+  source `sensor.anker_v1_total_energy`, cycle *daily* / *monthly*) for separate entities.
+
+It counts from when the integration was added. A session that starts and ends while Home
+Assistant is down is not seen.
+
 Options: read-only mode, update interval, keep the communication timeout alive (re-writes the
 current every half timeout, on by default). English and Slovak.
 
