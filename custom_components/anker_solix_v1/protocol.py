@@ -148,9 +148,9 @@ def parse_live(regs: list[int]) -> dict:
         "voltage_l1_l2": regs[o(20056)] / 10,
         "voltage_l2_l3": regs[o(20057)] / 10,
         "voltage_l3_l1": regs[o(20058)] / 10,
-        "current_l1": regs[o(20059)] / 100,
-        "current_l2": regs[o(20060)] / 100,
-        "current_l3": regs[o(20061)] / 100,
+        "current_l1": regs[o(20059)] / CURRENT_SCALE,  # 0.1 A on the real charger (document: 0.01 A)
+        "current_l2": regs[o(20060)] / CURRENT_SCALE,  # 0.1 A on the real charger (document: 0.01 A)
+        "current_l3": regs[o(20061)] / CURRENT_SCALE,  # 0.1 A on the real charger (document: 0.01 A)
         "power_l1": u32(regs, o(20062)),
         "power_l2": u32(regs, o(20064)),
         "power_l3": u32(regs, o(20066)),

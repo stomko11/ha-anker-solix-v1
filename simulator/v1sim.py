@@ -126,7 +126,7 @@ class Charger:
         for i in range(3):
             r[20053 + i] = int(volts[i] * 10)
             r[20056 + i] = int(volts[i] * 1.732 * 10) if self.supply_phases == 3 else 0
-            r[20059 + i] = int(amps[i] * 100)
+            r[20059 + i] = int(round(amps[i] * 10))  # 0.1 A, as the real charger
             r[20062 + 2 * i], r[20063 + 2 * i] = u32w(watts[i])
             r[20076 + 2 * i], r[20077 + 2 * i] = u32w(watts[i])
             r[20070 + 2 * i], r[20071 + 2 * i] = u32w(0)

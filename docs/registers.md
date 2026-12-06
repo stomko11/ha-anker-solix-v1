@@ -17,6 +17,7 @@ the same time**. Enable it in the Anker app: charger → settings → *Integrati
 | 21001 scaling | amps × 10 (320 = 32 A) |
 | 21000 readback | 0 until a start/stop command has been written |
 | 20087 phase mode | 0 while not charging, 1/3 while charging |
+| Phase currents 20059–20061 | 0.1 A (document says 0.01 A; 3 × 134 at 9110 W / 225 V) |
 | Relay temperatures 20093/94 | 0.1 °C (document says gain 1; 218 = 21.8 °C) |
 | CP acquisition voltage 20091 | mV (11742 with no vehicle) |
 | Communication timeout 21003 | 120 s out of the box |
@@ -45,7 +46,7 @@ the same time**. Enable it in the Anker app: charger → settings → *Integrati
 |---|---|---|---|
 | 20053–20055 | L1/L2/L3-N voltage | UINT16 | ÷10 V |
 | 20056–20058 | L1-L2 / L2-L3 / L3-L1 voltage | UINT16 | ÷10 V |
-| 20059–20061 | L1/L2/L3 current | UINT16 | ÷100 A |
+| 20059–20061 | L1/L2/L3 current | UINT16 | ÷10 A (document says ÷100; 134 = 13.4 A on the real charger) |
 | 20062/64/66 | L1/L2/L3 active power | UINT32 | W |
 | 20068 | Total charging active power | UINT32 | W |
 | 20070/72/74 | L1/L2/L3 reactive power | UINT32 | |

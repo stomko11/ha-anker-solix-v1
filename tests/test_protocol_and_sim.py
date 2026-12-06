@@ -27,6 +27,15 @@ def test_string_and_u32():
     assert P.s16(0xFFF6) == -10
 
 
+def test_phase_current_scale():
+    """Real charger, 3 phases at 14 A: 9110 W at 225.5 V, registers read 134."""
+    regs = [0] * P.LIVE_COUNT
+    for a in (20059, 20060, 20061):
+        regs[a - P.LIVE_START] = 134
+    live = P.parse_live(regs)
+    assert live["current_l1"] == live["current_l3"] == 13.4
+
+
 def test_iec_state():
     assert [P.iec_state(x) for x in (0, 3, 4, 5, 6, 7, 8, 10, 11, 99)] == ["A", "B", "B", "C", "C", "F", "D", "E", "F", None]
 
