@@ -1,3 +1,5 @@
+<img src="custom_components/anker_solix_v1/brand/icon@2x.png" alt="" width="96" align="right">
+
 # Anker SOLIX V1 EV Charger – local Home Assistant integration
 
 Local Modbus TCP integration for the **Anker SOLIX V1 Smart EV Charger** (A5191…): no cloud,
