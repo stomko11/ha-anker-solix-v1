@@ -58,6 +58,8 @@ CP_STATES = {
     11: "F",  # -12 V
 }
 
+CP_PWM_ON = (4, 6, 9)  # B2, C2, D2: CP states with PWM, i.e. the charger offers current
+
 CHARGING_STATUS = {
     0: "idle",
     1: "preparing",
@@ -85,6 +87,18 @@ def iec_state(cp_raw: int | None) -> str | None:
     return "F" if s == "error" else s[0]
 
 
+def evcc_state(cp_raw: int | None) -> str | None:
+    """Charge state for evcc: A, B, C or F, the same mapping as the direct Modbus evcc template.
+
+    D (charging with ventilation) counts as charging (C); E, error and unknown codes as F.
+    evcc's Home Assistant charger only understands A, B and C, so D and E must not reach it.
+    """
+    if cp_raw is None:
+        return None
+    s = iec_state(cp_raw)
+    return {"A": "A", "B": "B", "C": "C", "D": "C"}.get(s or "", "F")
+
+
 def enabled_state(data: dict, commanded: bool | None) -> tuple[bool, bool | None]:
     """Is the charger allowed to charge (evcc's "enabled")? Returns (enabled, commanded).
 
@@ -92,13 +106,16 @@ def enabled_state(data: dict, commanded: bool | None) -> tuple[bool, bool | None
     session that evcc had started. So:
     - the last start/stop written by Home Assistant (`commanded`), until the car is unplugged,
       because the next car needs a new start;
-    - without one (e.g. after a restart): PWM offered or charging.
+    - without one (e.g. after a restart): the charger offers current (PWM), the same rule as
+      the direct Modbus evcc template.
     """
     if iec_state(data.get("cp_raw")) in ("A", None):
         commanded = None
     if commanded is not None:
         return commanded, commanded
-    return bool(data.get("pwm_enabled")) or data.get("status") == "charging", None
+    # the charger offers current: PWM register, or a CP state with PWM (B2, C2, D2). Not C1:
+    # the car still asks for current after a stop, the charger no longer offers it.
+    return bool(data.get("pwm_enabled")) or data.get("cp_raw") in CP_PWM_ON, None
 
 
 def u32(regs: list[int], i: int) -> int:

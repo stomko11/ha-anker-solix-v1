@@ -9,7 +9,7 @@
 #
 # What it does
 #   status       CP signal 20092 -> A / B / C (D counts as C, E/F/error as F)
-#   enabled      PWM 20086 = 1 or CP state C (charging). Not 21000: the charger does not keep
+#   enabled      PWM 20086 = 1 or CP state with PWM (B2/C2/D2). Not 21000: the charger does not keep
 #                the command there, it reads 0 also while charging (fw 1.0.6.6)
 #   enable       21000: 1 start, 2 stop
 #   maxcurrent   21001: amps x 10, re-written by the watchdog every timeout/2 so the
@@ -55,7 +55,7 @@ chargers:
             id: 1
             register: { address: 20092, type: input, decode: uint16 }
       script: |
-        pwm == 1 || cp == 5 || cp == 6 || cp == 8 || cp == 9
+        pwm == 1 || cp == 4 || cp == 6 || cp == 9 // PWM on: B2, C2, D2 (not C1 after a stop)
     enable:
       source: js
       script: |

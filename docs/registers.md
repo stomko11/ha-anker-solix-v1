@@ -71,7 +71,7 @@ the same time**. Enable it in the Anker app: charger → settings → *Integrati
 
 | Address | Name | Values |
 |---|---|---|
-| 21000 | Charging command | 1 start, 2 stop |
+| 21000 | Charging command | 1 start, 2 stop; reads back 0 once processed (fw 1.0.6.6) |
 | 21001 | Maximum current | A × 10 (0–160 / 0–320); below 6 A the charger pauses |
 | 21002 | Boost mode | 1 on (for the current session) |
 | 21003 | Communication timeout | seconds, > 5 |

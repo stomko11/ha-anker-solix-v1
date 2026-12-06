@@ -53,7 +53,7 @@ Add integration → Anker SOLIX V1*:
 
 | Entities | |
 |---|---|
-| Sensors | status, charge state A–F (for evcc), control pilot, power, current and voltage per phase, line voltages and power per phase (disabled by default), session energy and duration, active phases, relay temperatures, charging mode / load balancing from the app, OCPP and MQTT status, active alarms |
+| Sensors | status, charge state A/B/C/F (for evcc), control pilot, power, current and voltage per phase, line voltages and power per phase (disabled by default), session energy and duration, active phases, relay temperatures, charging mode / load balancing from the app, OCPP and MQTT status, active alarms |
 | Binary sensors | vehicle connected, charging, PWM released, boost active, problem |
 | Controls (not in read-only mode) | charging on/off, current limit (user cap, e.g. 14 A), charging current (6 A up to the limit, 0.1 A steps), phases (`auto` / `1` / `3`), phases for evcc (`1` / `3`), communication timeout, boost button |
 

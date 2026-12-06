@@ -22,7 +22,7 @@ Mapping:
 | evcc | register | notes |
 |---|---|---|
 | status | 20092 CP state (input) | 0 → A, 3/4 → B, 5/6/8/9 → C, otherwise F |
-| enabled | 20086 PWM (input) or CP state C | 21000 can't be used: the charger does not keep the command, it reads 0 also while charging |
+| enabled | 20086 PWM (input) or a CP state with PWM (B2/C2/D2) | not C1, where the car still asks after a stop; 21000 can't be used: the charger does not keep the command, it reads 0 also while charging |
 | enable | 21000 (holding) | 1 start, 2 stop |
 | maxcurrent / maxcurrentmillis | 21001 (holding) | A × 10, so 0.1 A steps; behind a watchdog (default 60 s) |
 | phases1p3p | 21005 (holding) | 1 single-phase, 2 three-phase; 0 (Anker's own automatic) is never written |

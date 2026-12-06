@@ -37,14 +37,23 @@ def test_phase_current_scale():
 
 
 def test_enabled_state():
-    charging = {"cp_raw": next(k for k, v in P.CP_STATES.items() if v.startswith("C")), "pwm_enabled": True, "status": "charging", "command": 0}
-    paused = {**charging, "pwm_enabled": False, "status": "completed"}
-    unplugged = {**paused, "cp_raw": next(k for k, v in P.CP_STATES.items() if v.startswith("A"))}
+    charging = {"cp_raw": 6, "pwm_enabled": True, "status": "charging", "command": 0}       # C2
+    stopped = {**charging, "cp_raw": 5, "pwm_enabled": False, "status": "completed"}     # C1: car still asks
+    paused = {**charging, "cp_raw": 3, "pwm_enabled": False, "status": "completed"}      # B1
+    unplugged = {**paused, "cp_raw": 0}
     assert P.enabled_state(charging, None) == (True, None)      # after restart, 21000 reads 0
+    assert P.enabled_state(stopped, None) == (False, None)      # C1 is not "enabled"
     assert P.enabled_state(paused, None) == (False, None)
     assert P.enabled_state(charging, False) == (False, False)   # evcc stopped, car still drawing
     assert P.enabled_state(paused, True) == (True, True)        # started, car not drawing yet
     assert P.enabled_state(unplugged, True) == (False, None)    # unplug ends the command
+
+
+def test_evcc_state():
+    # same mapping as evcc/template/anker-solix-v1.yaml: 0 A, 3/4 B, 5/6/8/9 C, everything else F
+    assert [P.evcc_state(x) for x in (0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 99)] == \
+        ["A", "B", "B", "C", "C", "F", "C", "C", "F", "F", "F", "F"]
+    assert P.evcc_state(None) is None
 
 
 def test_iec_state():

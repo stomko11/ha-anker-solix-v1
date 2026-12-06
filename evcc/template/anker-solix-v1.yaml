@@ -72,7 +72,7 @@ render: |
             encoding: uint16
     # not 21000: the charger does not keep the command there, it reads 0 also while charging
     script: |
-      pwm == 1 || cp == 5 || cp == 6 || cp == 8 || cp == 9
+      pwm == 1 || cp == 4 || cp == 6 || cp == 9 // PWM on: B2, C2, D2 (not C1 after a stop)
   enable:
     source: js
     script: |

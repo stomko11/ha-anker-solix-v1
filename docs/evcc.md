@@ -80,7 +80,7 @@ needs:
 
 | evcc field | Entity |
 |---|---|
-| Charging status | `sensor.anker_v1_charge_state` (A/B/C/D/E/F) |
+| Charging status | `sensor.anker_v1_charge_state` (A/B/C/F; D counts as C, E and errors as F, the same as the Modbus template) |
 | Enabled status | `switch.anker_v1_charging_enabled` |
 | Enable switch | `switch.anker_v1_charging_enabled` |
 | Maximum current [A] | `number.anker_v1_max_current` (*Charging current*) |
