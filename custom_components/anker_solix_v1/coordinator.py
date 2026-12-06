@@ -32,6 +32,9 @@ class V1Coordinator(DataUpdateCoordinator[dict]):
         self.current_limit: float = float(self.max_current)
         self.raw_last: dict | None = None
         self._last_write = 0.0
+        # last start/stop written by Home Assistant. 21000 does not keep the command on the
+        # real charger (reads 0 while charging), so "enabled" cannot come from the register.
+        self.commanded: bool | None = None
 
     @property
     def max_current(self) -> int:
@@ -45,8 +48,13 @@ class V1Coordinator(DataUpdateCoordinator[dict]):
         except V1Error as err:
             raise UpdateFailed(str(err)) from err
         self.raw_last = data
+        data["enabled"] = self._enabled(data)
         await self._keepalive(data)
         return data
+
+    def _enabled(self, data: dict) -> bool:
+        enabled, self.commanded = P.enabled_state(data, self.commanded)
+        return enabled
 
     async def _keepalive(self, data: dict) -> None:
         """Re-write the current limit every half communication timeout (21003).
@@ -86,5 +94,7 @@ class V1Coordinator(DataUpdateCoordinator[dict]):
         try:
             await self.client.write(address, value)
             self._last_write = time.monotonic()
+            if address == P.REG_CHARGING_COMMAND:
+                self.commanded = value == P.CMD_START
         finally:
             await self.async_refresh()

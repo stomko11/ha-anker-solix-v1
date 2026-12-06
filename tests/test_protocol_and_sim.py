@@ -36,6 +36,17 @@ def test_phase_current_scale():
     assert live["current_l1"] == live["current_l3"] == 13.4
 
 
+def test_enabled_state():
+    charging = {"cp_raw": next(k for k, v in P.CP_STATES.items() if v.startswith("C")), "pwm_enabled": True, "status": "charging", "command": 0}
+    paused = {**charging, "pwm_enabled": False, "status": "completed"}
+    unplugged = {**paused, "cp_raw": next(k for k, v in P.CP_STATES.items() if v.startswith("A"))}
+    assert P.enabled_state(charging, None) == (True, None)      # after restart, 21000 reads 0
+    assert P.enabled_state(paused, None) == (False, None)
+    assert P.enabled_state(charging, False) == (False, False)   # evcc stopped, car still drawing
+    assert P.enabled_state(paused, True) == (True, True)        # started, car not drawing yet
+    assert P.enabled_state(unplugged, True) == (False, None)    # unplug ends the command
+
+
 def test_iec_state():
     assert [P.iec_state(x) for x in (0, 3, 4, 5, 6, 7, 8, 10, 11, 99)] == ["A", "B", "B", "C", "C", "F", "D", "E", "F", None]
 

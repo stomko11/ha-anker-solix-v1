@@ -85,6 +85,22 @@ def iec_state(cp_raw: int | None) -> str | None:
     return "F" if s == "error" else s[0]
 
 
+def enabled_state(data: dict, commanded: bool | None) -> tuple[bool, bool | None]:
+    """Is the charger allowed to charge (evcc's "enabled")? Returns (enabled, commanded).
+
+    Register 21000 does not tell: on the real charger (fw 1.0.6.6) it read "off" for a whole
+    session that evcc had started. So:
+    - the last start/stop written by Home Assistant (`commanded`), until the car is unplugged,
+      because the next car needs a new start;
+    - without one (e.g. after a restart): PWM offered or charging.
+    """
+    if iec_state(data.get("cp_raw")) in ("A", None):
+        commanded = None
+    if commanded is not None:
+        return commanded, commanded
+    return bool(data.get("pwm_enabled")) or data.get("status") == "charging", None
+
+
 def u32(regs: list[int], i: int) -> int:
     return (regs[i] << 16) | regs[i + 1]
 

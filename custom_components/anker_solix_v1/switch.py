@@ -24,9 +24,8 @@ class V1ChargeSwitch(V1Entity, SwitchEntity):
 
     @property
     def is_on(self) -> bool | None:
-        # 21000 reads 0 until a start/stop command has been written (real charger, fw 1.0.6.6)
-        cmd = (self.coordinator.data or {}).get("command")
-        return None if cmd is None else cmd == P.CMD_START
+        # see V1Coordinator._enabled: 21000 alone does not tell (reads 0 while charging)
+        return (self.coordinator.data or {}).get("enabled")
 
     async def async_turn_on(self, **kwargs) -> None:
         await write(self.coordinator, P.REG_CHARGING_COMMAND, P.CMD_START)

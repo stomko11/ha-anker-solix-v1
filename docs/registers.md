@@ -15,7 +15,7 @@ the same time**. Enable it in the Anker app: charger → settings → *Integrati
 | Control block 21000–21005 | holding registers (FC03 read, FC06 write) |
 | 32-bit word order | high word first (rated power 22000 W) |
 | 21001 scaling | amps × 10 (320 = 32 A) |
-| 21000 readback | 0 until a start/stop command has been written |
+| 21000 readback | does not keep the command: read 0 for a whole session started by evcc. The integration takes *charging enabled* from its own last start/stop (until unplug), otherwise from PWM / charging |
 | 20087 phase mode | 0 while not charging, 1/3 while charging |
 | Phase currents 20059–20061 | 0.1 A (document says 0.01 A; 3 × 134 at 9110 W / 225 V) |
 | Relay temperatures 20093/94 | 0.1 °C (document says gain 1; 218 = 21.8 °C) |
