@@ -16,7 +16,7 @@ A small HTTP endpoint (default :8299) plays the car:
     curl localhost:8299/fault       raise an alarm bit, /clear to clear it
 
 Behaviour (documented or assumed, see docs/registers.md):
-- 21000 = 1 starts, 2 stops charging. 21001 = amps x 10; below 6 A charging pauses.
+- 21000 = 1 starts, 2 stops charging; reads back 0 like the real charger. 21001 = amps x 10; below 6 A charging pauses.
 - 21005 = 0 auto / 1 single / 2 three phases. A change while charging pauses ~5 s
   (state B), then resumes on the new phase count; 20087 reports 1 or 3.
 - 21003 = communication timeout in seconds. If set and no request arrives for that long,
@@ -160,7 +160,7 @@ class Charger:
         r[20100] = 1
         for i in range(12):
             r[20041 + i] = self.alarm if i == 0 else 0
-        r[21000] = P.CMD_START if self.enabled else P.CMD_STOP
+        r[21000] = 0  # the real charger (fw 1.0.6.6) does not keep the command: reads 0, also while charging
         r[21001] = self.max_current
         r[21002] = self.boost
         r[21003] = self.timeout
