@@ -5,10 +5,10 @@ data every 5 seconds, start/stop, current, **1/3-phase switching**, boost. Plus 
 **evcc** charger (custom config and template) with phase switching, and a simulator to
 develop without a charger.
 
-> Status: built against Anker's Modbus protocol V1.0.0, verified read-side on a real charger
-> (A5191 22 kW, firmware 1.0.6.6, see [docs/registers.md](docs/registers.md)) and tested with the
-> included simulator, Home Assistant 2026.12 and evcc 0.320. Charging control on the real
-> charger is being tested.
+> Status: built against Anker's Modbus protocol V1.0.0 and tested on a real charger (A5191
+> 22 kW, firmware 1.0.6.6, see [docs/registers.md](docs/registers.md)) with Home Assistant
+> 2026.11 and evcc 0.320: reading, start/stop, current in 0.1 A steps, current limit and
+> 1p → 3p switching by evcc. Also tested with the included simulator.
 
 ## Before you start
 

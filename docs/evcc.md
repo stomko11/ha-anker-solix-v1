@@ -190,5 +190,7 @@ evcc charger --template evcc/template/anker-solix-v1-homeassistant.yaml --templa
 - **Current limit:** a higher charging current is pulled down to the limit, values above it
   are refused, a foreign write of 25 A is set back to the limit, and the limit survives a
   restart.
-- **Real charger** (A5191, firmware 1.0.6.6): reading verified, setting 21001 confirmed in the
-  Anker app. A charging session controlled by evcc is still pending.
+- **Real charger** (A5191, firmware 1.0.6.6, way A, evcc 0.320.0 add-on): *smart* without
+  surplus charges at 6 A on 1 phase, *fast* switches to 3 phases and charges at the current
+  limit (14 A, about 9.1 kW); phase currents, power and energy match. Solar surplus control
+  (*smart* with sun) is not tested yet.
