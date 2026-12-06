@@ -158,15 +158,14 @@ maximum = your current limit (e.g. 14 A).
 
 ### About the files in `evcc/template/`
 
-`evcc/template/anker-solix-v1-homeassistant.yaml` and `evcc/template/anker-solix-v1.yaml`
-are **drafts for a pull request to evcc**. Once evcc accepts them, *Anker SOLIX V1* will be
-listed in the evcc UI and only the URI needs to be entered. Until then you do not need them,
-and evcc cannot load them in normal use. The `--template` option of the evcc command line
-is for testing only:
+You do not need them. evcc cannot load them in normal use; the `--template` option of the
+evcc command line is for testing only.
 
-```bash
-evcc charger --template evcc/template/anker-solix-v1-homeassistant.yaml --template-type charger
-```
+- `anker-solix-v1.yaml` (direct Modbus) is the **draft for a pull request to evcc**, see
+  [`evcc/PULL_REQUEST.md`](../evcc/PULL_REQUEST.md). Once evcc accepts it, *Anker SOLIX V1*
+  will be listed in the evcc UI. It needs evcc newer than 0.320.0 (the `protocols` field).
+- `anker-solix-v1-homeassistant.yaml` only pre-fills evcc's Home Assistant charger with the
+  entity IDs above. It will not be submitted; use the Home Assistant charger directly.
 
 ## B. evcc directly over Modbus
 
@@ -181,6 +180,16 @@ evcc charger --template evcc/template/anker-solix-v1-homeassistant.yaml --templa
    (60 s), e.g. 120 s. evcc re-writes the current every 30 s.
 5. If Home Assistant should also show the charger, add this integration in **read only**
    mode. That uses the second of the two Modbus connections.
+
+To test the direct Modbus template on a real charger with the evcc command line:
+
+```bash
+tools/evcc-modbus-test.sh <charger-ip> [path/to/evcc]
+```
+
+It reads the charger, starts at 6 A, sets 10 A, switches to 1 phase and back to 3, runs the
+watchdog for 3 minutes and stops. Disable this integration in Home Assistant while it runs
+(see the script header for why) and enable it again afterwards.
 
 ## Tested
 
