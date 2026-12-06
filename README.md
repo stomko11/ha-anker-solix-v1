@@ -24,15 +24,32 @@ connects directly, add this integration in **read-only** mode. In both cases swi
 
 ## Home Assistant
 
-Install with HACS (custom repository, type *Integration*) or copy
-`custom_components/anker_solix_v1` to `/config/custom_components/`, restart, then
-*Settings → Devices & services → Add integration → Anker SOLIX V1*:
+<!-- ha-marketplace:exclude-start -->
+### Install
+
+[![Open your Home Assistant instance and open this repository in the Marketplace / HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stomko11&repository=ha-anker-solix-v1&category=integration)
+
+- **Home Assistant 2026.11 and newer:** the button opens this repository in *Settings →
+  Marketplace* and offers to add it. Then *Install* and restart.
+- **Older versions with HACS:** the same button opens it in HACS. Or add it by hand: HACS →
+  ⋮ → *Custom repositories*, URL `https://github.com/stomko11/ha-anker-solix-v1`, type
+  *Integration*.
+- **By hand:** copy `custom_components/anker_solix_v1` to `/config/custom_components/` and
+  restart.
+<!-- ha-marketplace:exclude-end -->
+
+### Set up
+
+[![Open your Home Assistant instance and start setting up the Anker SOLIX V1 integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=anker_solix_v1)
+
+Chargers announcing `_anker_power._udp` over mDNS show up under *Settings → Devices &
+services → Discovered*. Otherwise use the button above, or *Settings → Devices & services →
+Add integration → Anker SOLIX V1*:
 
 - **Search the network** – scans the networks Home Assistant is on (or a network you enter)
   for chargers with Modbus TCP enabled, or
 - **Enter the address** – IP, port (502) and unit ID (1).
 
-Chargers announcing `_anker_power._udp` over mDNS are discovered automatically.
 
 | Entities | |
 |---|---|

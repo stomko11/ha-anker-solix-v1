@@ -1,15 +1,32 @@
 {
   "domain": "anker_solix_v1",
   "name": "Anker SOLIX V1 EV Charger (local)",
-  "codeowners": ["@stomko11"],
+  "categories": [
+    "energy.ev_charging"
+  ],
+  "codeowners": [
+    "@stomko11"
+  ],
   "config_flow": true,
-  "dependencies": ["network"],
+  "connectivity": [
+    "modbus"
+  ],
+  "dependencies": [
+    "network"
+  ],
   "documentation": "https://github.com/stomko11/ha-anker-solix-v1",
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/stomko11/ha-anker-solix-v1/issues",
-  "loggers": ["custom_components.anker_solix_v1", "pymodbus"],
-  "requirements": ["pymodbus>=3.6.0"],
+  "loggers": [
+    "custom_components.anker_solix_v1",
+    "pymodbus"
+  ],
+  "requirements": [
+    "pymodbus>=3.6.0"
+  ],
   "version": "0.1.0",
-  "zeroconf": ["_anker_power._udp.local."]
+  "zeroconf": [
+    "_anker_power._udp.local."
+  ]
 }
